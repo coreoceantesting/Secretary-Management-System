@@ -169,53 +169,38 @@
                             <i class="bx bxs-notification"></i>
                             <span data-key="t-layouts">Goshwara</span>
                         </a>
-                        <div class="collapse menu-dropdown {{ request()->routeIs('goshwara.*') || (Auth::user()->hasRole('Mayor') && request()->routeIs('agenda.index')) ? 'show' : '' }}"
+                        <div class="collapse menu-dropdown {{ request()->routeIs('goshwara.*') ? 'show' : '' }}"
                             id="sidebarGoshwara">
                             <ul class="nav nav-sm flex-column">
-
-
-                                @if (Auth::user()->hasRole('Mayor'))
+                                @can('goshwara.create')
                                     <li class="nav-item">
-                                        <a href="{{ route('agenda.index') }}"
-                                            class="nav-link {{ request()->routeIs('agenda.index') ? 'active' : '' }}"
-                                            data-key="t-horizontal">Goshwara List</a>
+                                        <a href="{{ route('goshwara.create') }}"
+                                            class="nav-link {{ request()->routeIs('goshwara.create') ? 'active' : '' }}"
+                                            data-key="t-horizontal">Upload&nbsp;Goshwara(गोषवारा अपलोड करा)</a>
                                     </li>
-                                @else
-                                <li class="nav-item">
-                                        <a href="{{ route('agenda.index') }}"
-                                            class="nav-link {{ request()->routeIs('agenda.index') ? 'active' : '' }}"
-                                            data-key="t-horizontal">Goshwara List</a>
+                                @endcan
+
+                                @can('goshwara.send')
+                                    <li class="nav-item">
+                                        <a href="{{ route('goshwara.send') }}"
+                                            class="nav-link {{ request()->routeIs('goshwara.send') ? 'active' : '' }}"
+                                            data-key="t-horizontal">Send&nbsp;Goshwara(गोषवारा पाठवा)</a>
                                     </li>
-                                    @can('goshwara.create')
-                                        <li class="nav-item">
-                                            <a href="{{ route('goshwara.create') }}"
-                                                class="nav-link {{ request()->routeIs('goshwara.create') ? 'active' : '' }}"
-                                                data-key="t-horizontal">Upload&nbsp;Goshwara(गोषवारा अपलोड करा)</a>
-                                        </li>
-                                    @endcan
+                                @endcan
 
-                                    @can('goshwara.send')
-                                        <li class="nav-item">
-                                            <a href="{{ route('goshwara.send') }}"
-                                                class="nav-link {{ request()->routeIs('goshwara.send') ? 'active' : '' }}"
-                                                data-key="t-horizontal">Send&nbsp;Goshwara(गोषवारा पाठवा)</a>
-                                        </li>
-                                    @endcan
-
-                                    @can('goshwara.view')
-                                        <li class="nav-item">
-                                            <a href="{{ route('goshwara.index') }}"
-                                                class="nav-link {{ request()->routeIs('goshwara.index') ? 'active' : '' }}"
-                                                data-key="t-horizontal">
-                                                @if (Auth::user()->hasRole('Department'))
-                                                    Sent Goshwara&nbsp;List(पाठवले गोषवारा यादी)
-                                                @else
-                                                    Received&nbsp;Goshwara(गोषवारा प्राप्त झाला)
-                                                @endif
-                                            </a>
-                                        </li>
-                                    @endcan
-                                @endif
+                                @can('goshwara.view')
+                                    <li class="nav-item">
+                                        <a href="{{ route('goshwara.index') }}"
+                                            class="nav-link {{ request()->routeIs('goshwara.index') ? 'active' : '' }}"
+                                            data-key="t-horizontal">
+                                            @if (Auth::user()->hasRole('Department'))
+                                                Sent Goshwara&nbsp;List(पाठवले गोषवारा यादी)
+                                            @else
+                                                Received&nbsp;Goshwara(गोषवारा प्राप्त झाला)
+                                            @endif
+                                        </a>
+                                    </li>
+                                @endcan
 
                             </ul>
                         </div>
@@ -232,16 +217,20 @@
                             <i class="bx bxs-hourglass-top"></i>
                             <span data-key="t-layouts">Agenda</span>
                         </a>
-                        <div class="collapse menu-dropdown {{ (request()->routeIs('agenda.*') && !(Auth::user()->hasRole('Mayor') && request()->routeIs('agenda.index'))) ? 'show' : '' }} {{ request()->routeIs('suplimentry-agenda.*') ? 'show' : '' }}"
+                        <div class="collapse menu-dropdown {{ request()->routeIs('agenda.*') ? 'show' : '' }} {{ request()->routeIs('suplimentry-agenda.*') ? 'show' : '' }}"
                             id="sidebarAgenda">
                             <ul class="nav nav-sm flex-column">
                                 @can('agenda.view')
-
-                                        <li class="nav-item">
-                                            <a href="{{ route('agenda.list') }}"
-                                                class="nav-link {{ request()->routeIs('agenda.list') ? 'active' : '' }}"
-                                                data-key="t-horizontal">Final Agenda</a>
-                                        </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('agenda.index') }}"
+                                            class="nav-link {{ request()->routeIs('agenda.index') ? 'active' : '' }}"
+                                            data-key="t-horizontal">New Agenda</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a href="{{ route('agenda.list') }}"
+                                            class="nav-link {{ request()->routeIs('agenda.list') ? 'active' : '' }}"
+                                            data-key="t-horizontal">Final Agenda</a>
+                                    </li>
 
                                 @endcan
 
