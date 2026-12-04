@@ -1,6 +1,6 @@
 <x-admin.layout>
-    <x-slot name="title">Meeting(बैठक)</x-slot>
-    <x-slot name="heading">Meeting(बैठक)</x-slot>
+    <x-slot name="title">Meeting Committee(समिति बैठक)</x-slot>
+    <x-slot name="heading">Meeting Committee(समिति बैठक)</x-slot>
     {{-- <x-slot name="subheading">Test</x-slot> --}}
 
 

@@ -104,7 +104,7 @@
                                     <li class="nav-item">
                                         <a href="{{ route('master.meeting.index') }}"
                                             class="nav-link {{ request()->routeIs('master.meeting.*') ? 'active' : '' }}"
-                                            data-key="t-horizontal">Meeting(बैठक)</a>
+                                            data-key="t-horizontal">Meeting Committee(समिति बैठक)</a>
                                     </li>
                                 @endcan
 

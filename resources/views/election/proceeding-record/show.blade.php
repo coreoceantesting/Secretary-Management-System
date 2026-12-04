@@ -40,7 +40,7 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>Meeting(बैठक)</th>
+                                    <th>Meeting Committee(समिति बैठक)</th>
                                     <th>Meeting No.</th>
                                     <th>Date(तारीख)</th>
                                     <th>Time(वेळ)</th>
@@ -100,7 +100,7 @@
                             <thead>
                                 <tr>
                                     <th>Sr.No</th>
-                                    <th>Meeting(बैठक)</th>
+                                    <th>Meeting Committee(समिति बैठक)</th>
                                     <th>Meeting No.</th>
                                     <th>Date(तारीख)</th>
                                     <th>Timeवेळ</th>
@@ -222,7 +222,7 @@
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>Meeting(बैठक)</th>
+                                    <th>Meeting Committee(समिति बैठक)</th>
                                     <th>Meeting No.</th>
                                     <th>Date(तारीख)</th>
                                     <th>Time(वेळ)</th>
