@@ -102,7 +102,7 @@
                             <div class="col-md-4">
                                 <label class="col-form-label" for="meeting_id">Select Meeting Committe <span
                                         class="text-danger">*</span></label>
-                                <select @if (Auth::user()->hasRole('Mayor')) disabled @endif name="meeting_id"
+                                <select name="meeting_id"
                                     id="meetingId" required class="form-select">
                                     <option value="">Select Meeting Committe</option>
                                     @foreach ($meetings as $meeting)
@@ -115,7 +115,7 @@
                             <div class="col-md-4">
                                 <label class="col-form-label" for="subject">Agenda Subject(अजेंडा विषय) <span
                                         class="text-danger">*</span></label>
-                                <textarea class="form-control" @if (Auth::user()->hasRole('Mayor')) readonly @endif id="subject" name="subject"
+                                <textarea class="form-control" id="subject" name="subject"
                                     placeholder="Agenda Subject" required></textarea>
                                 <span class="text-danger is-invalid subject_err"></span>
                             </div>
@@ -138,8 +138,7 @@
                                 <label class="col-form-label" for="place">Meeting Venue <span
                                         class="text-danger">*</span></label>
                                 <input class="form-control" id="place" name="place" type="place"
-                                    placeholder="Enter place" @if (Auth::user()->hasRole('Mayor')) disabled @endif
-                                    required>
+                                    placeholder="Enter place" required>
                                 <span class="text-danger is-invalid place_err"></span>
                             </div>
                         </div>
@@ -248,26 +247,18 @@
                                             <td>
                                                 @if ($agenda->is_meeting_schedule == 0)
                                                     @can('agenda.edit')
-                                                        @if (Auth::user()->hasRole('Mayor'))
-                                                            <button class="edit-element btn btn-secondary btn-sm px-2 py-1"
-                                                                title="Edit Agenda" data-id="{{ $agenda->id }}">Select
-                                                                Goshwara</button>
-                                                        @else
-                                                            @if ($agenda->is_mayor_view == 0)
-                                                                <button class="edit-element btn text-secondary px-2 py-1"
-                                                                    title="Edit Agenda" data-id="{{ $agenda->id }}"><i
-                                                                        data-feather="edit"></i></button>
-                                                            @endif
+                                                        @if (!Auth::user()->hasRole('Mayor'))
+                                                            <button class="edit-element btn text-secondary px-2 py-1"
+                                                                title="Edit Agenda" data-id="{{ $agenda->id }}"><i
+                                                                    data-feather="edit"></i></button>
                                                         @endif
                                                     @endcan
 
-                                                    @if ($agenda->is_mayor_view == 0)
-                                                        @can('agenda.delete')
-                                                            <button class="btn text-danger rem-element px-2 py-1"
-                                                                title="Delete Agenda" data-id="{{ $agenda->id }}"><i
-                                                                    data-feather="trash-2"></i> </button>
-                                                        @endcan
-                                                    @endif
+                                                    @can('agenda.delete')
+                                                        <button class="btn text-danger rem-element px-2 py-1"
+                                                            title="Delete Agenda" data-id="{{ $agenda->id }}"><i
+                                                                data-feather="trash-2"></i> </button>
+                                                    @endcan
                                                 @else
                                                     @php
                                                         $hasProceedingRecord = $agenda->latestScheduleMeeting && $agenda->latestScheduleMeeting->proceedingRecord;
@@ -557,58 +548,20 @@
             success: function(data, textStatus, jqXHR) {
                 if (!data.error && !data.error2) {
                     let html = '';
-                    let categorized = data.categorized;
-                    
-                    // Suspended (stagit)
-                    if (categorized.suspended && categorized.suspended.length > 0) {
-                        html += '<tr><td colspan="6" style="background-color: #f8d7da; font-weight: bold;">Suspended (stagit) - स्थगित</td></tr>';
-                        $.each(categorized.suspended, function(key, val) {
-                            html += `<tr>
-                                        <td>
-                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check" checked>
-                                        </td>
-                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
-                                        <td>${val.department ? val.department.name : '-'}</td>
-                                        <td>${val.outward_no ?? '-'}</td>
-                                        <td>${val.subject ?? '-'}</td>
-                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
-                                    </tr>`;
-                        });
-                    }
-                    
-                    // Pending (pralambit)
-                    if (categorized.pending && categorized.pending.length > 0) {
-                        html += '<tr><td colspan="6" style="background-color: #fff3cd; font-weight: bold;">Pending (pralambit) - प्रलंबित</td></tr>';
-                        $.each(categorized.pending, function(key, val) {
-                            html += `<tr>
-                                        <td>
-                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check">
-                                        </td>
-                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
-                                        <td>${val.department ? val.department.name : '-'}</td>
-                                        <td>${val.outward_no ?? '-'}</td>
-                                        <td>${val.subject ?? '-'}</td>
-                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
-                                    </tr>`;
-                        });
-                    }
-                    
-                    // New (Naveen)
-                    if (categorized.new && categorized.new.length > 0) {
-                        html += '<tr><td colspan="6" style="background-color: #d4edda; font-weight: bold;">New (Naveen) - नवीन</td></tr>';
-                        $.each(categorized.new, function(key, val) {
-                            html += `<tr>
-                                        <td>
-                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check">
-                                        </td>
-                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
-                                        <td>${val.department ? val.department.name : '-'}</td>
-                                        <td>${val.outward_no ?? '-'}</td>
-                                        <td>${val.subject ?? '-'}</td>
-                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
-                                    </tr>`;
-                        });
-                    }
+                     $.each(data.goshwaras, function(key, val) {
+                        html += `<tr>
+                                    <td>
+                                        <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check" checked>
+                                    </td>
+                                    <td>${val.meeting ? val.meeting.name : '-'}</td>
+                                    <td>${val.department ? val.department.name : '-'}</td>
+                                    <td>${val.outward_no ?? '-'}</td>
+                                    <td>${val.subject ?? '-'}</td>
+
+                                    <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
+                                </tr>`;
+                    });
+
 
                     $('body').find('.hideGoshwaraTableData').removeClass('d-none');
                     $('body').find('.showGoshwaraTableTbodyData').html(html);

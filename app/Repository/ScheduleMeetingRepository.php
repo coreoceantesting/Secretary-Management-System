@@ -86,7 +86,8 @@ class ScheduleMeetingRepository
 
             // change agenda schedule meeting status
             Agenda::where('id', $request->agenda_id)->update([
-                'is_meeting_schedule' => 1
+                'is_meeting_schedule' => 1,
+                'is_head_clerk_approved' => 0
             ]);
 
             // logic to send sms and email

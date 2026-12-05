@@ -37,6 +37,7 @@ use App\Http\Controllers\ElectionReportController;
 use App\Http\Controllers\ElectionSuplimentryAgendaController;
 use App\Http\Controllers\ElectionDocumentHistoryController;
 use App\Http\Controllers\SignatureController;
+use App\Http\Controllers\AgendaApprovalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -128,6 +129,11 @@ Route::middleware(['auth', 'PreventBackHistory'])->group(function () {
     Route::get('agenda/receipt/{id}', [AgendaController::class, 'receipt'])->name('agenda.receipt');
     Route::get('agenda/final-agenda-list', [AgendaController::class, 'agendaList'])->name('agenda.list');
     Route::resource('agenda', AgendaController::class);
+
+    // route for agenda approval
+    Route::get('agenda-approval/pending', [App\Http\Controllers\AgendaApprovalController::class, 'pendingAgendas'])->name('agenda-approval.pending');
+    Route::post('agenda-approval/{id}/approve', [App\Http\Controllers\AgendaApprovalController::class, 'approve'])->name('agenda-approval.approve');
+    Route::post('agenda-approval/{id}/reject', [App\Http\Controllers\AgendaApprovalController::class, 'reject'])->name('agenda-approval.reject');
 
     // route for election agenda
     Route::prefix('election')->name('election.')->group(function () {

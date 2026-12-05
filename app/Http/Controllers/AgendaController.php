@@ -38,16 +38,17 @@ class AgendaController extends Controller
     {
         if ($request->ajax()) {
             $goshwarasData = $this->agendaRepository->getAddNotAssignedGoshwara($request->meeting_id);
+           // dd($goshwarasData);
 
             if ($goshwarasData) {
-                $goshwaras = [];
-                foreach ($goshwarasData as $category => $items) {
-                    foreach ($items as $item) {
-                        $item->category = $category;
-                        $goshwaras[] = $item;
-                    }
-                }
-                return response()->json(['goshwaras' => $goshwaras, 'categorized' => $goshwarasData]);
+                // $goshwaras = [];
+                // foreach ($goshwarasData as $category => $items) {
+                //     foreach ($items as $item) {
+                //         $item->category = $category;
+                //         $goshwaras[] = $item;
+                //     }
+                // }
+                return response()->json(['goshwaras' => $goshwarasData]);
             } else {
                 return response()->json(['error' => 'Something went wrong please try again']);
             }
@@ -122,13 +123,6 @@ class AgendaController extends Controller
             ];
         } else {
             $response = ['result' => 0];
-        }
-
-        if (Auth::user()->hasRole('Mayor')) {
-            Agenda::where('id', $id)->update([
-                'is_mayor_view' => 1,
-                'mayor_view_datetime' => now()
-            ]);
         }
 
         return $response;
