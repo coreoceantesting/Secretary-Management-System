@@ -20,15 +20,9 @@ class AgendaRepository
     public function index()
     {
         return Agenda::with(['meeting', 'assignGoshwaraToAgenda.goshwara.department'])
-            ->when(Auth::user()->hasRole('Mayor'), function ($query) {
-                return $query->where('is_mayor_finalised', 0);
-            })
+            ->where('is_mayor_finalised', 0)
             ->when(Auth::user()->hasRole('Clerk'), function ($query) {
                 return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
-            })->when(Auth::user()->hasRole('Department'), function ($query) {
-                return $query->whereHas('assignGoshwaraToAgenda.goshwara', function ($q) {
-                    return $q->where('department_id', Auth::user()->id);
-                });
             })
             ->latest()->get();
     }
@@ -53,7 +47,7 @@ class AgendaRepository
 
     public function getAddNotAssignedGoshwara($meetingId)
     {
-        return Goshwara::select('id', 'meeting_id', 'department_id', 'subject', 'outward_no', 'file')
+        $goshwaras = Goshwara::select('id', 'meeting_id', 'department_id', 'subject', 'outward_no', 'file', 'created_at')
             ->with([
                 'meeting:id,name',
                 'department:id,name',
@@ -62,6 +56,37 @@ class AgendaRepository
             ->where('is_sent', 1)
             ->where('meeting_id', $meetingId)
             ->get();
+
+        $previousScheduleMeeting = ScheduleMeeting::where('meeting_id', $meetingId)
+            ->orderBy('date', 'desc')
+            ->skip(1)
+            ->first();
+
+        $previousMeetingDate = $previousScheduleMeeting ? $previousScheduleMeeting->date : null;
+
+        $categorized = [
+            'suspended' => [],
+            'pending' => [],
+            'new' => []
+        ];
+
+        foreach ($goshwaras as $goshwara) {
+            $wasSuspended = Agenda::whereHas('assignGoshwaraToAgenda', function ($q) use ($goshwara) {
+                $q->where('goshwara_id', $goshwara->id);
+            })->where('meeting_id', $meetingId)
+            ->where('is_suspended', 1)
+            ->exists();
+
+            if ($wasSuspended) {
+                $categorized['suspended'][] = $goshwara;
+            } elseif ($previousMeetingDate && $goshwara->created_at < $previousMeetingDate) {
+                $categorized['pending'][] = $goshwara;
+            } else {
+                $categorized['new'][] = $goshwara;
+            }
+        }
+
+        return $categorized;
     }
 
     public function getMeetings()

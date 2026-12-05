@@ -34,7 +34,7 @@ class ElectionProceedingRecordRequest extends FormRequest
     public function messages()
     {
         return [
-            'election_meeting_id.required' => 'Please select meeting',
+            'election_meeting_id.required' => 'Please Select Meeting Committe',
             'election_schedule_meeting_id.required' => 'Please select schedule meeting',
             'uploadfile.required' => 'Please select file',
             'uploadfile.mimes' => 'Only image, pdf and doc file supported',

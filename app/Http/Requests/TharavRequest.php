@@ -35,7 +35,7 @@ class TharavRequest extends FormRequest
     public function messages()
     {
         return [
-            'meeting_id.required' => 'Please select meeting',
+            'meeting_id.required' => 'Please Select Meeting Committe',
             'schedule_meeting_id.required' => 'Please select schedule meeting',
             'uploadfile.required' => 'Please select file',
             'uploadfile.mimes' => 'Only image, pdf and doc file supported',

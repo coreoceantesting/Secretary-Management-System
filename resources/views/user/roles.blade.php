@@ -34,14 +34,19 @@
                                     <div class="form-group m-t-15 row roles-checkbox-group">
                                         <strong class="mt-2"> {{ ucfirst( explode('.', $permission->name)[0] ) }} </strong>
                                         <div class="col-3 py-2 form-check">
+                                            <label class="d-block form-check-label" for="selectAll-{{ explode('.', $permission->name)[0] }}">
+                                                <input class="checkbox_animated form-check-input select-all-checkbox" id="selectAll-{{ explode('.', $permission->name)[0] }}" type="checkbox" data-group="{{ explode('.', $permission->name)[0] }}"> Select All
+                                            </label>
+                                        </div>
+                                        <div class="col-3 py-2 form-check">
                                             <label class="d-block form-check-label" for="chk-ani{{$permission->name}}">
-                                                <input class="checkbox_animated form-check-input" id="chk-ani{{$permission->name}}" type="checkbox"  name="permission[]" value="{{$permission->name}}" checked>{{explode('.', $permission->name)[1]}}
+                                                <input class="checkbox_animated form-check-input permission-checkbox" id="chk-ani{{$permission->name}}" type="checkbox" data-group="{{ explode('.', $permission->name)[0] }}" name="permission[]" value="{{$permission->name}}" checked>{{explode('.', $permission->name)[1]}}
                                             </label>
                                         </div>
                                 @else
                                     <div class="col-3 py-2 form-check">
                                         <label class="d-block form-check-label" for="chk-ani{{$permission->name}}">
-                                            <input class="checkbox_animated form-check-input" id="chk-ani{{$permission->name}}" type="checkbox"  name="permission[]" value="{{$permission->name}}" checked>{{explode('.', $permission->name)[1]}}
+                                            <input class="checkbox_animated form-check-input permission-checkbox" id="chk-ani{{$permission->name}}" type="checkbox" data-group="{{ explode('.', $permission->name)[0] }}" name="permission[]" value="{{$permission->name}}" checked>{{explode('.', $permission->name)[1]}}
                                         </label>
                                     </div>
                                 @endif
@@ -150,6 +155,27 @@
 
 {{-- Add --}}
 <script>
+    // Select All / Deselect All functionality for Add Form
+    $(document).on('change', '.select-all-checkbox', function() {
+        var group = $(this).data('group');
+        var isChecked = $(this).is(':checked');
+        $('input.permission-checkbox[data-group="' + group + '"]').prop('checked', isChecked);
+    });
+
+    // Update Select All checkbox state when individual checkboxes change
+    $(document).on('change', '.permission-checkbox', function() {
+        var group = $(this).data('group');
+        var totalCheckboxes = $('input.permission-checkbox[data-group="' + group + '"]').length;
+        var checkedCheckboxes = $('input.permission-checkbox[data-group="' + group + '"]:checked').length;
+        var selectAllCheckbox = $('input.select-all-checkbox[data-group="' + group + '"]');
+        
+        if (totalCheckboxes === checkedCheckboxes) {
+            selectAllCheckbox.prop('checked', true);
+        } else {
+            selectAllCheckbox.prop('checked', false);
+        }
+    });
+
     $("#addForm").submit(function(e) {
         e.preventDefault();
         $("#addSubmit").prop('disabled', true);
@@ -208,6 +234,27 @@
 
 <!-- Edit -->
 <script>
+    // Select All / Deselect All functionality for Edit Form
+    $(document).on('change', '.edit-select-all-checkbox', function() {
+        var group = $(this).data('group');
+        var isChecked = $(this).is(':checked');
+        $('input.edit-permission-checkbox[data-group="' + group + '"]').prop('checked', isChecked);
+    });
+
+    // Update Select All checkbox state when individual checkboxes change in edit form
+    $(document).on('change', '.edit-permission-checkbox', function() {
+        var group = $(this).data('group');
+        var totalCheckboxes = $('input.edit-permission-checkbox[data-group="' + group + '"]').length;
+        var checkedCheckboxes = $('input.edit-permission-checkbox[data-group="' + group + '"]:checked').length;
+        var selectAllCheckbox = $('input.edit-select-all-checkbox[data-group="' + group + '"]');
+        
+        if (totalCheckboxes === checkedCheckboxes) {
+            selectAllCheckbox.prop('checked', true);
+        } else {
+            selectAllCheckbox.prop('checked', false);
+        }
+    });
+
     $("#buttons-datatables").on("click", ".edit-element", function(e) {
         e.preventDefault();
         // $(".edit-element").show();

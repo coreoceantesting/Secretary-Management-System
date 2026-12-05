@@ -82,14 +82,19 @@ class RoleController extends Controller
                                     <div class="form-group m-t-15 row roles-checkbox-group">
                                         <strong class="mt-2"> ' . ucfirst(explode('.', $permission->name)[0]) . ' </strong>
                                         <div class="col-3 py-2 form-check">
+                                            <label class="d-block form-check-label" for="editSelectAll-' . explode('.', $permission->name)[0] . '">
+                                                <input class="checkbox_animated form-check-input edit-select-all-checkbox" id="editSelectAll-' . explode('.', $permission->name)[0] . '" type="checkbox" data-group="' . explode('.', $permission->name)[0] . '"> Select All
+                                            </label>
+                                        </div>
+                                        <div class="col-3 py-2 form-check">
                                             <label class="d-block form-check-label" for="chk-ani' . $permission->name . $incrementCount . '">
-                                                <input class="checkbox_animated form-check-input" id="chk-ani' . $permission->name . $incrementCount . '" type="checkbox"  name="edit_permission[]" value="' . $permission->name . '" ' . $isChecked . '>' . explode('.', $permission->name)[1] . '
+                                                <input class="checkbox_animated form-check-input edit-permission-checkbox" id="chk-ani' . $permission->name . $incrementCount . '" type="checkbox" data-group="' . explode('.', $permission->name)[0] . '" name="edit_permission[]" value="' . $permission->name . '" ' . $isChecked . '>' . explode('.', $permission->name)[1] . '
                                             </label>
                                         </div>';
                 } else {
                     $permissionsHtml .= '<div class="col-3 py-2 form-check">
                                         <label class="d-block form-check-label" for="chk-ani' . $permission->name . $incrementCount . '">
-                                            <input class="checkbox_animated form-check-input" id="chk-ani' . $permission->name . $incrementCount . '" type="checkbox"  name="edit_permission[]" value="' . $permission->name . '" ' . $isChecked . '>' . explode('.', $permission->name)[1] . '
+                                            <input class="checkbox_animated form-check-input edit-permission-checkbox" id="chk-ani' . $permission->name . $incrementCount . '" type="checkbox" data-group="' . explode('.', $permission->name)[0] . '" name="edit_permission[]" value="' . $permission->name . '" ' . $isChecked . '>' . explode('.', $permission->name)[1] . '
                                         </label>
                                     </div>';
                 }

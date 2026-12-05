@@ -1,17 +1,9 @@
 <x-admin.layout>
     <x-slot name="title">
-        @if (Auth::user()->hasRole('Mayor'))
-            Received Goshwara List
-        @else
-            Agenda List(अजेंडा यादी)
-        @endif
+        New Agenda
     </x-slot>
     <x-slot name="heading">
-        @if (Auth::user()->hasRole('Mayor'))
-            Received Goshwara List
-        @else
-            Agenda List(अजेंडा यादी)
-        @endif
+        New Agenda
     </x-slot>
     {{-- <x-slot name="subheading">Test</x-slot> --}}
 
@@ -29,10 +21,10 @@
                     <div class="card-body">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label class="col-form-label" for="meeting_id">Select Meeting <span
+                                <label class="col-form-label" for="meeting_id">Select Meeting Committe <span
                                         class="text-danger">*</span></label>
                                 <select name="meeting_id" id="meetingId" required class="form-select">
-                                    <option value="">Select Meeting</option>
+                                    <option value="">Select Meeting Committe</option>
                                     @foreach ($meetings as $meeting)
                                         <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                     @endforeach
@@ -108,11 +100,11 @@
                         <input type="hidden" id="edit_model_id" name="edit_model_id" value="">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label class="col-form-label" for="meeting_id">Select Meeting <span
+                                <label class="col-form-label" for="meeting_id">Select Meeting Committe <span
                                         class="text-danger">*</span></label>
                                 <select @if (Auth::user()->hasRole('Mayor')) disabled @endif name="meeting_id"
                                     id="meetingId" required class="form-select">
-                                    <option value="">Select Meeting</option>
+                                    <option value="">Select Meeting Committe</option>
                                     @foreach ($meetings as $meeting)
                                         <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                     @endforeach
@@ -281,7 +273,7 @@
                                                         $hasProceedingRecord = $agenda->latestScheduleMeeting && $agenda->latestScheduleMeeting->proceedingRecord;
                                                         $hasTharav = $agenda->latestScheduleMeeting && $agenda->latestScheduleMeeting->tharav;
                                                     @endphp
-                                                    @if(Auth::user()->hasRole(['Home Department', 'Clerk']))
+                                                    {{-- @if(Auth::user()->hasRole(['Home Department', 'Clerk']))
                                                     <button class="btn btn-primary btn-sm add-proceeding-btn"
                                                         data-agenda-id="{{ $agenda->id }}"
                                                         data-meeting-id="{{ $agenda->meeting_id }}"
@@ -294,7 +286,7 @@
                                                         @if($hasTharav) disabled title="Already Uploaded" @endif>
                                                         Add Tharav
                                                     </button>
-                                                    @endif
+                                                    @endif --}}
                                                 @endif
                                             </td>
                                         @endcan
@@ -546,7 +538,7 @@
     });
 </script>
 
-{{-- Select Meeting --}}
+{{-- Select Meeting Committe --}}
 <script>
     $('body').on('change', '#meetingId', function() {
         let meetingId = $(this).val();
@@ -565,19 +557,58 @@
             success: function(data, textStatus, jqXHR) {
                 if (!data.error && !data.error2) {
                     let html = '';
-                    $.each(data.goshwaras, function(key, val) {
-                        html += `<tr>
-                                    <td>
-                                        <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check" checked>
-                                    </td>
-                                    <td>${val.meeting ? val.meeting.name : '-'}</td>
-                                    <td>${val.department ? val.department.name : '-'}</td>
-                                    <td>${val.outward_no ?? '-'}</td>
-                                    <td>${val.subject ?? '-'}</td>
-
-                                    <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
-                                </tr>`;
-                    });
+                    let categorized = data.categorized;
+                    
+                    // Suspended (stagit)
+                    if (categorized.suspended && categorized.suspended.length > 0) {
+                        html += '<tr><td colspan="6" style="background-color: #f8d7da; font-weight: bold;">Suspended (stagit) - स्थगित</td></tr>';
+                        $.each(categorized.suspended, function(key, val) {
+                            html += `<tr>
+                                        <td>
+                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check" checked>
+                                        </td>
+                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
+                                        <td>${val.department ? val.department.name : '-'}</td>
+                                        <td>${val.outward_no ?? '-'}</td>
+                                        <td>${val.subject ?? '-'}</td>
+                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
+                                    </tr>`;
+                        });
+                    }
+                    
+                    // Pending (pralambit)
+                    if (categorized.pending && categorized.pending.length > 0) {
+                        html += '<tr><td colspan="6" style="background-color: #fff3cd; font-weight: bold;">Pending (pralambit) - प्रलंबित</td></tr>';
+                        $.each(categorized.pending, function(key, val) {
+                            html += `<tr>
+                                        <td>
+                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check">
+                                        </td>
+                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
+                                        <td>${val.department ? val.department.name : '-'}</td>
+                                        <td>${val.outward_no ?? '-'}</td>
+                                        <td>${val.subject ?? '-'}</td>
+                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
+                                    </tr>`;
+                        });
+                    }
+                    
+                    // New (Naveen)
+                    if (categorized.new && categorized.new.length > 0) {
+                        html += '<tr><td colspan="6" style="background-color: #d4edda; font-weight: bold;">New (Naveen) - नवीन</td></tr>';
+                        $.each(categorized.new, function(key, val) {
+                            html += `<tr>
+                                        <td>
+                                            <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check">
+                                        </td>
+                                        <td>${val.meeting ? val.meeting.name : '-'}</td>
+                                        <td>${val.department ? val.department.name : '-'}</td>
+                                        <td>${val.outward_no ?? '-'}</td>
+                                        <td>${val.subject ?? '-'}</td>
+                                        <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
+                                    </tr>`;
+                        });
+                    }
 
                     $('body').find('.hideGoshwaraTableData').removeClass('d-none');
                     $('body').find('.showGoshwaraTableTbodyData').html(html);

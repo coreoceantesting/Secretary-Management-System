@@ -17,9 +17,9 @@
                                 <form method="get">
                                     <div class="mb-3 row">
                                         <div class="col-md-3">
-                                            <label class="col-form-label" for="meeting">Select Meeting</label>
+                                            <label class="col-form-label" for="meeting">Select Meeting Committe</label>
                                             <select name="meeting" id="meeting" class="form-select">
-                                                <option value="">Select Meeting</option>
+                                                <option value="">Select Meeting Committe</option>
                                                 @foreach($meetings as $meeting)
                                                 <option @if(isset(request()->meeting) && request()->meeting == $meeting->id)selected @endif value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                                 @endforeach

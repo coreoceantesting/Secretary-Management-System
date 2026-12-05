@@ -17,9 +17,9 @@
                         <div class="card-body">
                             <div class="mb-3 row">
                                 <div class="col-md-4">
-                                    <label class="col-form-label" for="meeting_id">Select Meeting <span class="text-danger">*</span></label>
+                                    <label class="col-form-label" for="meeting_id">Select Meeting Committe <span class="text-danger">*</span></label>
                                     <select name="meeting_id" id="meeting_id" required class="form-select">
-                                        <option value="">Select Meeting</option>
+                                        <option value="">Select Meeting Committe</option>
                                         @foreach($meetings as $meeting)
                                         <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                         @endforeach
@@ -89,9 +89,9 @@
                             <input type="hidden" id="edit_model_id" name="edit_model_id" value="">
                             <div class="mb-3 row">
                                 <div class="col-md-4">
-                                    <label class="col-form-label" for="meeting_id">Select Meeting <span class="text-danger">*</span></label>
+                                    <label class="col-form-label" for="meeting_id">Select Meeting Committe <span class="text-danger">*</span></label>
                                     <select name="meeting_id" id="meeting_id" required class="form-select">
-                                        <option value="">Select Meeting</option>
+                                        <option value="">Select Meeting Committe</option>
                                         @foreach($meetings as $meeting)
                                         <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                         @endforeach

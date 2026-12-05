@@ -57,9 +57,37 @@ class DefaultLoginUserSeeder extends Seeder
 
 
         Role::updateOrCreate(['name' => 'DMC']);
-        Role::updateOrCreate(['name' => 'Mayor']);
         Role::updateOrCreate(['name' => 'Department']);
         Role::updateOrCreate(['name' => 'Home Department']);
-        Role::updateOrCreate(['name' => 'Clerk']);
+
+        // Create separate users for each role with all permissions
+        $allPermissions = Permission::pluck('id', 'id')->all();
+        $rolesData = [
+            ['name' => 'Department Clerk', 'email' => 'deptclerk@gmail.com', 'username' => 'deptclerk', 'contact' => '9999999993'],
+            ['name' => 'Secretary Clerk', 'email' => 'secclerk@gmail.com', 'username' => 'secclerk', 'contact' => '9999999994'],
+            ['name' => 'Head Clerk', 'email' => 'headclerk@gmail.com', 'username' => 'headclerk', 'contact' => '9999999995'],
+            ['name' => 'Office Superintendent', 'email' => 'officesup@gmail.com', 'username' => 'officesup', 'contact' => '9999999996'],
+            ['name' => 'Deputy Secretary', 'email' => 'depsecretary@gmail.com', 'username' => 'depsecretary', 'contact' => '9999999997'],
+            ['name' => 'Secretary', 'email' => 'secretary@gmail.com', 'username' => 'secretary', 'contact' => '9999999998'],
+            ['name' => 'Mayor', 'email' => 'mayor@gmail.com', 'username' => 'mayor', 'contact' => '9999999999'],
+        ];
+        
+        foreach ($rolesData as $roleData) {
+            $role = Role::updateOrCreate(['name' => $roleData['name']]);
+            $role->syncPermissions($allPermissions);
+            
+            $user = User::updateOrCreate([
+                'email' => $roleData['email']
+            ], [
+                'fname' => $roleData['name'],
+                'lname' => 'User',
+                'mname' => 'User',
+                'email' => $roleData['email'],
+                'username' => $roleData['username'],
+                'contact' => $roleData['contact'],
+                'password' => Hash::make('12345678')
+            ]);
+            $user->assignRole([$role->id]);
+        }
     }
 }

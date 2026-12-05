@@ -17,9 +17,9 @@
                     <div class="card-body">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label class="col-form-label" for="meeting_id">Select Meeting(मीटिंग निवडा) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="meeting_id">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
                                 <select name="meeting_id" required id="meeting_id" class="form-select selectMeetingId" required>
-                                    <option value="">Select Meeting</option>
+                                    <option value="">Select Meeting Committe</option>
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                     @endforeach

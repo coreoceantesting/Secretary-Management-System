@@ -37,10 +37,17 @@ class AgendaController extends Controller
     public function selectMeeting(Request $request)
     {
         if ($request->ajax()) {
-            $goshwaras = $this->agendaRepository->getAddNotAssignedGoshwara($request->meeting_id);
+            $goshwarasData = $this->agendaRepository->getAddNotAssignedGoshwara($request->meeting_id);
 
-            if ($goshwaras) {
-                return response()->json(['goshwaras' => $goshwaras]);
+            if ($goshwarasData) {
+                $goshwaras = [];
+                foreach ($goshwarasData as $category => $items) {
+                    foreach ($items as $item) {
+                        $item->category = $category;
+                        $goshwaras[] = $item;
+                    }
+                }
+                return response()->json(['goshwaras' => $goshwaras, 'categorized' => $goshwarasData]);
             } else {
                 return response()->json(['error' => 'Something went wrong please try again']);
             }
@@ -92,7 +99,7 @@ class AgendaController extends Controller
                                 </tr>';
         }
 
-        $meetingHtml = '<option value="">Select Meeting</option>';
+        $meetingHtml = '<option value="">Select Meeting Committe Committe</option>';
         $editMeetings = Meeting::whereHas('goshwara', function ($q) use ($id) {
             return $q->where([
                 'is_sent' => 1
@@ -152,7 +159,7 @@ class AgendaController extends Controller
     public function agendaList()
     {
         $agendas = $this->agendaRepository->finalAgendaList();
-        
+
         // Load latest schedule meeting with proceeding record and tharav relationships
         $agendas->load(['latestScheduleMeeting.proceedingRecord', 'latestScheduleMeeting.tharav']);
 

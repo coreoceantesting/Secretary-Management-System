@@ -17,9 +17,9 @@
                             <div class="mb-3 row">
                                 <div class="col-sm-12 col-lg-4 col-md-4 col-12">
                                     <div class="form-group">
-                                        <label for="from">Select Meeting</label>
+                                        <label for="from">Select Meeting Committe</label>
                                         <select name="meeting_id" class="form-select" id="meeting_id" required>
-                                            <option value="">Select Meeting</option>
+                                            <option value="">Select Meeting Committe</option>
                                             @foreach($meetings as $meeting)
                                                 <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                             @endforeach

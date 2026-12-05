@@ -17,9 +17,9 @@
                     <div class="card-body">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label for="election_meeting_id" class="col-form-label">Select Meeting(मीटिंग निवडा) <span class="text-danger">*</span></label>
+                                <label for="election_meeting_id" class="col-form-label">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
                                 <select name="election_meeting_id" id="election_meeting_id" required class="form-select selectMeetingId">
-                                    <option value="">Select Meeting</option>
+                                    <option value="">Select Meeting Committe</option>
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                     @endforeach
@@ -65,9 +65,9 @@
                         <input type="hidden" id="edit_model_id" name="edit_model_id" value="">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label for="election_meeting_id" class="col-form-label">Select Meeting(मीटिंग निवडा) <span class="text-danger">*</span></label>
+                                <label for="election_meeting_id" class="col-form-label">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
                                 <select name="election_meeting_id" id="election_meeting_id" required class="form-select selectMeetingId">
-                                    <option value="">Select Meeting</option>
+                                    <option value="">Select Meeting Committe</option>
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
                                     @endforeach

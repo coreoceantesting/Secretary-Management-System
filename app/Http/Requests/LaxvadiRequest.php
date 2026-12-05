@@ -47,7 +47,7 @@ class LaxvadiRequest extends FormRequest
         return [
             'uploadfile.required' => 'Please select file',
             'uploadfile.mimes' => 'Only image, pdf and doc file supported',
-            'meeting_id.required' => 'Please select Meeting',
+            'meeting_id.required' => 'Please Select Meeting Committe',
             'department_id.required' => 'Please select Department',
             'schedule_meeting_id.required' => 'Please select Schedule Meeting Date & Time',
             'question.required' => 'Please enter laxvadi'

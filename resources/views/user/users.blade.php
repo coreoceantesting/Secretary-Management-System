@@ -75,7 +75,7 @@
                             </div>
 
                             <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="meeting_id">Select Meeting</label>
+                                <label class="col-form-label" for="meeting_id">Select Meeting Committe</label>
                                 <select class="js-example-basic-multiple form-select select2-hidden-accessible" multiple id="meeting_id1" name="meeting_id[]">
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
@@ -215,7 +215,7 @@
                             </div>
 
                             <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="meeting_id">Select Meeting</label>
+                                <label class="col-form-label" for="meeting_id">Select Meeting Committe</label>
                                 <select class="js-example-basic-multiple col-sm-12" multiple id="meeting_id" name="meeting_id[]">
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>

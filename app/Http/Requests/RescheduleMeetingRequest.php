@@ -34,7 +34,7 @@ class RescheduleMeetingRequest extends FormRequest
     public function messages()
     {
         return [
-            'meeting_id.required' => 'Please select meeting',
+            'meeting_id.required' => 'Please Select Meeting Committe',
             'date.required' => 'Please select date',
             'time.required' => 'Please select time',
             'time.place' => 'Please enter place',

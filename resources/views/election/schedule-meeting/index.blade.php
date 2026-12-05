@@ -30,7 +30,7 @@
                                 <span class="text-danger is-invalid agenda_id_err"></span>
                             </div>
                             <div class="col-md-4">
-                                <label class="col-form-label" for="election_meeting_id">Select Meeting(मीटिंग निवडा) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="election_meeting_id">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
                                 <select class="form-select col-sm-12" disabled id="election_meeting_id" name="election_meeting_id" required>
                                     @foreach($meetings as $meeting)
                                     <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
