@@ -83,11 +83,7 @@
                                             <td><a target="_blank" href="{{ asset('storage/'.$goshwara->file) }}" class="btn btn-primary btn-sm">View Goshwara</a></td>
                                             <td>
                                                 <div class="d-flex">
-                                                    <form action="{{ route('goshwara.post-send') }}" method="post">
-                                                        @csrf
-                                                        <input type="hidden" value="{{ $goshwara->id }}" name="id">
-                                                        <button type="submit" onclick="return confirm('Are you sure you want to send this goshwara')" class="btn btn-primary btn-sm px-2 py-1">Send</button>
-                                                    </form>
+                                                    <button class="send-goshwara btn btn-primary btn-sm px-2 py-1" data-id="{{ $goshwara->id }}">Send</button>
                                                     @can('goshwara.edit')
                                                     <button class="edit-element btn text-secondary px-2 py-1" title="Edit Goshwara" data-id="{{ $goshwara->id }}"><i data-feather="edit"></i></button>
                                                     @endcan
@@ -112,6 +108,52 @@
 
 <!-- Edit -->
 <script>
+    // Send Goshwara with SweetAlert
+    $("#buttons-datatables").on("click", ".send-goshwara", function(e) {
+        e.preventDefault();
+        var goshwaraId = $(this).attr("data-id");
+        
+        swal({
+            title: "Are you sure?",
+            text: "Are you sure you want to send this goshwara?",
+            icon: "info",
+            buttons: ["Cancel", "Confirm"]
+        })
+        .then((confirmed) => {
+            if (confirmed) {
+                $.ajax({
+                    url: '{{ route('goshwara.post-send') }}',
+                    type: 'POST',
+                    data: {
+                        '_token': "{{ csrf_token() }}",
+                        'id': goshwaraId
+                    },
+                    beforeSend: function() {
+                        $('#preloader').css('opacity', '0.5');
+                        $('#preloader').css('visibility', 'visible');
+                    },
+                    success: function(data) {
+                        if (!data.error) {
+                            swal("Success!", "Successfully sent", "success")
+                                .then((action) => {
+                                    window.location.reload();
+                                });
+                        } else {
+                            swal("Error!", data.error, "error");
+                        }
+                    },
+                    error: function(error) {
+                        swal("Error!", "Something went wrong", "error");
+                    },
+                    complete: function() {
+                        $('#preloader').css('opacity', '0');
+                        $('#preloader').css('visibility', 'hidden');
+                    }
+                });
+            }
+        });
+    });
+
     $("#buttons-datatables").on("click", ".edit-element", function(e) {
         e.preventDefault();
         var model_id = $(this).attr("data-id");
