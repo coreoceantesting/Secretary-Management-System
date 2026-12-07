@@ -4,36 +4,47 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Cookie;
-use App\Models\Goshwara;
 use App\Models\Agenda;
-use App\Models\SuplimentryAgenda;
 use App\Models\ScheduleMeeting;
-use App\Models\RescheduleMeeting;
-use App\Models\Question;
-use App\Models\ProceedingRecord;
-use App\Models\Tharav;
-use App\Models\UserMeeting;
+use App\Repository\AgendaRepository;
+use App\Repository\GoshwaraRepository;
+use App\Repository\ProceedingRecordRepository;
+use App\Repository\QuestionRepository;
+use App\Repository\RescheduleMeetingRepository;
+use App\Repository\ScheduleMeetingRepository;
+use App\Repository\SuplimentryAgendaRepository;
+use App\Repository\TharavRepository;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
 
-    public function index()
+    public function index(
+        GoshwaraRepository $goshwaraRepository,
+        AgendaRepository $agendaRepository,
+        SuplimentryAgendaRepository $suplimentryAgendaRepository,
+        ScheduleMeetingRepository $scheduleMeetingRepository,
+        RescheduleMeetingRepository $rescheduleMeetingRepository,
+        QuestionRepository $questionRepository,
+        ProceedingRecordRepository $proceedingRecordRepository,
+        TharavRepository $tharavRepository
+    )
     {
-        $goshwara = Goshwara::count();
+        $goshwara = $goshwaraRepository->index(new Request())->count();
 
-        $agenda = Agenda::count();
+        $agenda = $agendaRepository->index()->count();
 
-        $suplimentryAgenda = SuplimentryAgenda::count();
+        $suplimentryAgenda = $suplimentryAgendaRepository->index()->count();
 
-        $scheduleMeeting = ScheduleMeeting::whereNull('schedule_meeting_id')->where('is_meeting_reschedule', 0)->count();
+        $scheduleMeeting = $scheduleMeetingRepository->index()->count();
 
-        $rescheduleMeeting = ScheduleMeeting::whereNotNull('schedule_meeting_id')->where('is_meeting_reschedule', 0)->count();
+        $rescheduleMeeting = $rescheduleMeetingRepository->index()->count();
 
-        $question = Question::count();
+        $question = $questionRepository->index()->count();
 
-        $proceedingRecord = ProceedingRecord::count();
+        $proceedingRecord = $proceedingRecordRepository->index()->count();
 
-        $tharav = Tharav::count();
+        $tharav = $tharavRepository->index()->count();
 
         $agendas = Agenda::with(['meeting'])->latest()->limit(5)->get();
 
