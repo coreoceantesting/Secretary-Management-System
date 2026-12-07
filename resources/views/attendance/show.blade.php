@@ -9,7 +9,7 @@
         <div class="row" id="addContainer">
             <div class="col-sm-12">
                 <div class="card">
-                    <form class="theme-form" method="post" action="{{ route('attendance.store') }}" enctype="multipart/form-data">
+                    <form id="attendanceForm" class="theme-form" method="post" action="{{ route('attendance.store') }}" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" id="scheduleMeetingId" name="schedule_meeting_id" value="{{ $attendance->id }}">
                         <input type="hidden" id="meetingId" name="meeting_id" value="{{ $attendance->meeting_id }}">
@@ -70,9 +70,48 @@
                                 </div>
                             </div>
 
-                            <h4>Mark Attendance(उपस्थिती चिन्हांकित करा)</h4>
+                            <h4>Goshwara Status</h4>
                             <div class="mb-3 row">
                                 <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sr No.</th>
+                                                    <th>Goshwara No.</th>
+                                                    <th>Department</th>
+                                                    <th>Subject</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @forelse($goshwaras as $key => $goshwara)
+                                                    <tr>
+                                                        <td>{{ $key + 1 }}</td>
+                                                        <td>{{ $goshwara->outward_no }}</td>
+                                                        <td>{{ $goshwara->department?->name }}</td>
+                                                        <td>{{ $goshwara->subject }}</td>
+                                                        <td>
+                                                            <select class="form-select goshwara-status" data-goshwara-id="{{ $goshwara->id }}">
+                                                                <option value="pending" @if($goshwara->status == 'pending') selected @endif>Pending</option>
+                                                                <option value="closed" @if($goshwara->status == 'closed') selected @endif>Closed (samapt)</option>
+                                                                <option value="suspended" @if($goshwara->status == 'suspended') selected @endif>Suspended (stagit)</option>
+                                                            </select>
+                                                        </td>
+                                                    </tr>
+                                                @empty
+                                                    <tr>
+                                                        <td colspan="5" class="text-center">No goshwaras for this agenda</td>
+                                                    </tr>
+                                                @endforelse
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                                {{-- <div class="col-12">
                                     <div class="table-responsive">
                                         <table class="table table-bordered">
                                             <thead>
@@ -126,7 +165,7 @@
                                         </table>
                                     </div>
                                 </div>
-                            </div>
+                            </div> --}}
 
 
                             <h4>Department Attendance</h4>
@@ -212,7 +251,7 @@
                                         <textarea class="form-control" id="reason" name="meeting_end_reason" placeholder="Enter reason">{{ $attendance->meeting_end_reason }}</textarea>
                                     </div>
                                 </div>
-                                <button type="submit" onclick="return confirm('Are you sure you want to comple this meeting')" value="completed" class="btn btn-primary" name="close_meeting" id="addSubmit">Close Meeting</button>
+                                <button type="submit" onclick="return confirmCloseMeeting()" value="completed" class="btn btn-primary" name="close_meeting" id="addSubmit">Close Meeting</button>
                                 <button type="submit" class="btn btn-success" name="to_be_continue" id="addSubmit" value="to_be_continue">To be Continued </button>
                                 {{-- <a href="{{ route('attendance.index') }}" class="btn btn-warning">Cancel</a> --}}
                             </div>
@@ -230,7 +269,99 @@
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 }
             });
-            $(document).ready(function(){
+
+            $(document).on('change', '.goshwara-status', function() {
+                let goshwaraId = $(this).data('goshwara-id');
+                let status = $(this).val();
+
+                $.ajax({
+                    url: "{{ route('attendance.updateGoshwaraStatus') }}",
+                    type: 'POST',
+                    data: {
+                        goshwara_id: goshwaraId,
+                        status: status
+                    },
+                    beforeSend: function() {
+                        $('#preloader').css('opacity', '0.5');
+                        $('#preloader').css('visibility', 'visible');
+                    },
+                    success: function(data) {
+                        if (!data.error) {
+                            // Silent success - no alert
+                        } else {
+                            swal("Error!", data.error, "error");
+                        }
+                    },
+                    error: function(error) {
+                        swal("Error!", "Something went wrong", "error");
+                    },
+                    complete: function() {
+                        $('#preloader').css('opacity', '0');
+                        $('#preloader').css('visibility', 'hidden');
+                    }
+                });
+            });
+
+            function confirmCloseMeeting() {
+                swal({
+                    title: "Are you sure?",
+                    text: "Do you want to close this meeting?",
+                    icon: "warning",
+                    buttons: ["Cancel", "Confirm"]
+                })
+                .then((confirmed) => {
+                    if (confirmed) {
+                        let form = document.getElementById('attendanceForm');
+                        let formData = new FormData(form);
+                        formData.append('close_meeting', 'completed');
+
+                        $.ajax({
+                            url: form.action,
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            dataType: 'json',
+                            beforeSend: function() {
+                                $('#preloader').css('opacity', '0.5');
+                                $('#preloader').css('visibility', 'visible');
+                            },
+                            success: function(data) {
+                                if (!data || !data.success) {
+                                    swal("Error!", data && data.error ? data.error : "Unexpected response from the server.", "error");
+                                    return;
+                                }
+
+                                swal("Success!", "Meeting closed successfully", "success")
+                                    .then(() => {
+                                        window.location.href = '{{ route('attendance.index') }}';
+                                    });
+                            },
+                            error: function(xhr, status) {
+                                let message = "Something went wrong";
+                                if (xhr.status === 401 || xhr.status === 419) {
+                                    message = "Your session may have expired. Please sign in again and retry.";
+                                } else if (status === 'parsererror') {
+                                    message = "The server returned an unexpected response. Please refresh and try again.";
+                                } else if (xhr.responseJSON && xhr.responseJSON.error) {
+                                    message = xhr.responseJSON.error;
+                                }
+
+                                swal("Error!", message, "error");
+                                $('#preloader').css('opacity', '0');
+                                $('#preloader').css('visibility', 'hidden');
+                            },
+                            complete: function() {
+                                $('#preloader').css('opacity', '0');
+                                $('#preloader').css('visibility', 'hidden');
+                            }
+                        });
+                    }
+                });
+                return false;
+            }
+
+            $(document).ready(function() {
                 $(".memberCheckbox").click(function() {
                     if($(this).is(":checked")) {
                         $(this).closest('tr').find('.inTime').removeClass('d-none')

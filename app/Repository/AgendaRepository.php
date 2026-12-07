@@ -134,7 +134,9 @@ class AgendaRepository
             if ($request->hasFile('agendafile')) {
                 $file = $request->agendafile->store('agenda', 'public');
             }
-            $agenda = Agenda::create($request->all());
+            $requestData = $request->all();
+            $requestData['is_meeting_schedule'] = 1;
+            $agenda = Agenda::create($requestData);
 
             if ($request->has('goshwara_id')) {
                 for ($i = 0; $i < count($request->goshwara_id); $i++) {

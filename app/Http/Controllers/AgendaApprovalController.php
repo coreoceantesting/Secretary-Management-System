@@ -42,8 +42,7 @@ class AgendaApprovalController extends Controller
                 ->latest()
                 ->get();
         } elseif ($user->hasRole('Mayor')) {
-            $agendas = Agenda::where('is_meeting_schedule', 1)
-                ->where('is_secretary_approved', 1)
+            $agendas = Agenda::where('is_secretary_approved', 1)
                 ->where('is_mayor_finalised', 0)
                 ->with(['meeting', 'latestScheduleMeeting'])
                 ->latest()
@@ -117,7 +116,40 @@ class AgendaApprovalController extends Controller
         }
     }
 
-    public function reject($id, Request $request)
+    public function view($id)
+    {
+        $user = Auth::user();
+        $agenda = Agenda::with(['meeting', 'latestScheduleMeeting', 'assignGoshwaraToAgenda.goshwara.department'])->find($id);
+
+        if (!$agenda) {
+            abort(404);
+        }
+
+        $nextRole = $this->getNextRole($user);
+
+        return view('agenda.view-for-approval')->with([
+            'agenda' => $agenda,
+            'nextRole' => $nextRole
+        ]);
+    }
+
+    private function getNextRole($user)
+    {
+        if ($user->hasRole('Head Clerk')) {
+            return 'Office Superintendent';
+        } elseif ($user->hasRole('Office Superintendent')) {
+            return 'Deputy Secretary';
+        } elseif ($user->hasRole('Deputy Secretary')) {
+            return 'Secretary';
+        } elseif ($user->hasRole('Secretary')) {
+            return 'Mayor';
+        } elseif ($user->hasRole('Mayor')) {
+            return 'Final Approval';
+        }
+        return 'Unknown';
+    }
+
+    public function forward($id)
     {
         try {
             DB::beginTransaction();
@@ -128,19 +160,40 @@ class AgendaApprovalController extends Controller
                 return response()->json(['error' => 'Agenda not found']);
             }
 
-            $agenda->update([
-                'is_meeting_schedule' => 0,
-                'is_head_clerk_approved' => 0,
-                'is_office_superintendent_approved' => 0,
-                'is_deputy_secretary_approved' => 0,
-                'is_secretary_approved' => 0
-            ]);
+            if ($user->hasRole('Head Clerk')) {
+                $agenda->update([
+                    'is_head_clerk_approved' => 0,
+                    'head_clerk_approved_datetime' => null
+                ]);
+            } elseif ($user->hasRole('Office Superintendent')) {
+                $agenda->update([
+                    'is_office_superintendent_approved' => 0,
+                    'office_superintendent_approved_datetime' => null
+                ]);
+            } elseif ($user->hasRole('Deputy Secretary')) {
+                $agenda->update([
+                    'is_deputy_secretary_approved' => 0,
+                    'deputy_secretary_approved_datetime' => null
+                ]);
+            } elseif ($user->hasRole('Secretary')) {
+                $agenda->update([
+                    'is_secretary_approved' => 0,
+                    'secretary_approved_datetime' => null
+                ]);
+            } elseif ($user->hasRole('Mayor')) {
+                $agenda->update([
+                    'is_mayor_finalised' => 0,
+                    'mayor_view_datetime' => null
+                ]);
+            }
 
             DB::commit();
-            return response()->json(['success' => 'Agenda rejected and sent back for revision']);
+            return response()->json(['success' => 'Agenda forwarded successfully!']);
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
         }
     }
 }
+
+

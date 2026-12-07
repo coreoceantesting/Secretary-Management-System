@@ -10,23 +10,23 @@
             <div class="card">
                 <form class="theme-form" name="addForm" id="addForm" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="meeting_id" id="meetingId">
+                    <input type="hidden" name="schedule_meeting_id" id="scheduleMeetingId">
+                    <input type="hidden" name="record_id" id="recordId">
 
                     <div class="card-header">
-                        <h4 class="card-title">Add Proceeding Records(कार्यवाही रेकॉर्ड जोडा)</h4>
+                        <h4 class="card-title" id="formTitle">Upload Proceeding Record(कार्यवाही रेकॉर्ड अपलोड करा)</h4>
                     </div>
                     <div class="card-body">
                         <div class="mb-3 row">
-                            <div class="col-md-4">
-                                <label class="col-form-label" for="meeting_id">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
-                                <select name="meeting_id" required id="meeting_id" class="form-select selectMeetingId" required>
-                                    <option value="">Select Meeting Committe</option>
-                                    @foreach($meetings as $meeting)
-                                    <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid meeting_id_err"></span>
+                            <div class="col-md-6">
+                                <label class="col-form-label">Meeting</label>
+                                <div id="selectedMeetingName" class="form-control-plaintext"></div>
                             </div>
-                            <div class="col-md-4 selectScheduleMeeting d-none"></div>
+                            <div class="col-md-6">
+                                <label class="col-form-label">Schedule Meeting</label>
+                                <div id="selectedScheduleMeeting" class="form-control-plaintext"></div>
+                            </div>
                             <div class="col-md-4">
                                 <label class="col-form-label" for="date">Date(तारीख) <span class="text-danger">*</span></label>
                                 <input class="form-control" id="date" name="date" max="9999-12-31" type="date" placeholder="Enter date" value="{{ date('Y-m-d') }}" readonly>
@@ -43,16 +43,17 @@
                                 <span class="text-danger is-invalid remark_err"></span>
                             </div>
                             <div class="col-md-4">
-                                <label class="col-form-label" for="uploadfile">Upload Proceeding Records(अपलोड कार्यवाही फाइल) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="uploadfile">Upload Proceeding Record(अपलोड कार्यवाही फाइल) <span class="text-danger" id="uploadRequired">*</span></label>
                                 <input class="form-control" id="uploadfile" name="uploadfile" type="file" required>
+                                <a id="currentFile" class="btn btn-sm btn-outline-primary mt-2 d-none" target="_blank">Current file</a>
                                 <span class="text-danger is-invalid uploadfile_err"></span>
                             </div>
                         </div>
 
                     </div>
                     <div class="card-footer">
-                        <button type="submit" class="btn btn-primary" id="addSubmit">Submit</button>
-                        <button type="reset" class="btn btn-warning">Reset</button>
+                        <button type="submit" class="btn btn-primary" id="addSubmit">Upload</button>
+                        <button type="button" class="btn btn-secondary" id="cancelForm">Cancel</button>
                     </div>
                 </form>
             </div>
@@ -86,31 +87,62 @@
                                     <th>Sr no.</th>
                                     <th>Meeting Name</th>
                                     <th>Meeting No.</th>
-                                    <th>Date</th>
-                                    <th>time</th>
-                                    <th>Remark</th>
-                                    <th>Proceeding Record File</th>
-                                    @can('proceeding-record.show')<th>Action</th>@endcan
+                                    <th>Agenda</th>
+                                    <th>Meeting Date</th>
+                                    <th>Proceeding Record</th>
+                                    @canany(['proceeding-record.show', 'proceeding-record.create'])<th>Action</th>@endcanany
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($proceedingRecords as $proceedingRecord)
+                                @foreach ($scheduleMeetings as $scheduleMeeting)
+                                    @php $proceedingRecord = $scheduleMeeting->proceedingRecord; @endphp
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $proceedingRecord->meeting?->name ?? '-' }}</td>
-                                        <td>{{ $proceedingRecord->scheduleMeeting?->unique_id ?? '-' }}</td>
-                                        <td>{{ ($proceedingRecord->date) ? date('d-m-Y', strtotime($proceedingRecord->date)) : '-' }}</td>
-                                        <td>{{ ($proceedingRecord->time) ? date('h:i A', strtotime($proceedingRecord->time)) : '-' }}</td>
-                                        <td>{{ ($proceedingRecord->remark) ? $proceedingRecord->remark : '-' }}</td>
-                                        <td><a href="{{ asset('storage/'.$proceedingRecord->file) }}" class="btn btn-sm btn-primary">View File</a></td>
-                                        @can('proceeding-record.show')
+                                        <td>{{ $scheduleMeeting->meeting?->name ?? '-' }}</td>
+                                        <td>{{ $scheduleMeeting->unique_id ?? '-' }}</td>
+                                        <td>{{ $scheduleMeeting->agenda?->subject ?? '-' }}</td>
+                                        <td>{{ $scheduleMeeting->date ? date('d-m-Y', strtotime($scheduleMeeting->date)) : '-' }}</td>
                                         <td>
-                                            <a href="{{ route('proceeding-record.pdf', $proceedingRecord->id) }}" class="btn btn-sm btn-primary px-2 py-1" target="_blank">
-                                                Pdf
-                                            </a>
-                                            <a href="{{ route('proceeding-record.show', $proceedingRecord->id) }}" class="btn btn-sm btn-primary px-2 py-1">
-                                                view
-                                            </a>
+                                            @if($proceedingRecord)
+                                                @if($proceedingRecord->file)
+                                                    <a href="{{ asset('storage/'.$proceedingRecord->file) }}" class="btn btn-sm btn-primary" target="_blank">View File</a>
+                                                @else
+                                                    -
+                                                @endif
+                                            @else
+                                                <span class="text-muted">Not uploaded</span>
+                                            @endif
+                                        </td>
+                                        @canany(['proceeding-record.show', 'proceeding-record.create'])
+                                        <td>
+                                            @if($proceedingRecord)
+                                                @can('proceeding-record.show')
+                                                    <a href="{{ route('proceeding-record.show', $proceedingRecord->id) }}" class="btn btn-sm btn-primary px-2 py-1">View</a>
+                                                    <a href="{{ route('proceeding-record.pdf', $proceedingRecord->id) }}" class="btn btn-sm btn-info px-2 py-1" target="_blank">PDF</a>
+                                                @endcan
+                                                @can('proceeding-record.create')
+                                                    <button type="button" class="btn btn-sm btn-warning edit-proceeding-record"
+                                                        data-record-id="{{ $proceedingRecord->id }}"
+                                                        data-meeting-id="{{ $scheduleMeeting->meeting_id }}"
+                                                        data-schedule-id="{{ $scheduleMeeting->id }}"
+                                                        data-meeting-name="{{ $scheduleMeeting->meeting?->name }}"
+                                                        data-meeting-no="{{ $scheduleMeeting->unique_id }}"
+                                                        data-date="{{ $proceedingRecord->date }}"
+                                                        data-time="{{ $proceedingRecord->time }}"
+                                                        data-remark="{{ $proceedingRecord->remark }}"
+                                                        data-file="{{ $proceedingRecord->file }}">Edit</button>
+                                                @endcan
+                                            @else
+                                                @can('proceeding-record.create')
+                                                    <button type="button" class="btn btn-sm btn-success upload-proceeding-record"
+                                                        data-meeting-id="{{ $scheduleMeeting->meeting_id }}"
+                                                        data-schedule-id="{{ $scheduleMeeting->id }}"
+                                                        data-meeting-name="{{ $scheduleMeeting->meeting?->name }}"
+                                                        data-meeting-no="{{ $scheduleMeeting->unique_id }}"
+                                                        data-date="{{ date('Y-m-d') }}"
+                                                        data-time="{{ date('H:i') }}">Upload</button>
+                                                @endcan
+                                            @endif
                                         </td>
                                         @endcan
                                     </tr>
@@ -129,19 +161,83 @@
 
 
 
-{{-- Add --}}
 <script>
+    const proceedingRecordStoreUrl = "{{ route('proceeding-record.store') }}";
+    const proceedingRecordUpdateUrl = "{{ route('proceeding-record.update', ':id') }}";
+    const proceedingRecordFileBase = @json(asset('storage'));
+
+    function openProceedingRecordForm(button, isEditing) {
+        const data = button.dataset;
+        const form = document.getElementById('addForm');
+        form.reset();
+
+        $('#meetingId').val(data.meetingId);
+        $('#scheduleMeetingId').val(data.scheduleId);
+        $('#recordId').val(isEditing ? data.recordId : '');
+        $('#selectedMeetingName').text(data.meetingName || '-');
+        $('#selectedScheduleMeeting').text(data.meetingNo || '-');
+        $('#date').val(data.date || '');
+        $('#time').val((data.time || '').substring(0, 5));
+        $('#remark').val(isEditing ? data.remark : '');
+        $('#uploadfile').prop('required', !isEditing).val('');
+        $('#uploadRequired').toggle(!isEditing);
+
+        if (isEditing && data.file) {
+            $('#currentFile')
+                .attr('href', proceedingRecordFileBase + '/' + data.file)
+                .removeClass('d-none');
+        } else {
+            $('#currentFile').addClass('d-none').attr('href', '#');
+        }
+
+        if (isEditing) {
+            form.action = proceedingRecordUpdateUrl.replace(':id', data.recordId);
+            $('#formTitle').text('Edit Proceeding Record');
+            $('#addSubmit').text('Update');
+        } else {
+            form.action = proceedingRecordStoreUrl;
+            $('#formTitle').text('Upload Proceeding Record');
+            $('#addSubmit').text('Upload');
+        }
+
+        $('#addContainer').show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    $(document).on('click', '.upload-proceeding-record', function() {
+        openProceedingRecordForm(this, false);
+    });
+
+    $(document).on('click', '.edit-proceeding-record', function() {
+        openProceedingRecordForm(this, true);
+    });
+
+    $('#cancelForm').on('click', function() {
+        $('#addContainer').hide();
+        $('#addForm')[0].reset();
+        $('#recordId').val('');
+        $('#uploadfile').prop('required', true);
+        $('#uploadRequired').show();
+        $('#currentFile').addClass('d-none').attr('href', '#');
+    });
+
     $("#addForm").submit(function(e) {
         e.preventDefault();
         $("#addSubmit").prop('disabled', true);
 
-        var formdata = new FormData(this);
+        const isEditing = Boolean($('#recordId').val());
+        const formdata = new FormData(this);
+        if (isEditing) {
+            formdata.append('_method', 'PUT');
+        }
+
         $.ajax({
-            url: '{{ route('proceeding-record.store') }}',
+            url: this.action,
             type: 'POST',
             data: formdata,
             contentType: false,
             processData: false,
+            dataType: 'json',
             beforeSend: function()
             {
                 $('#preloader').css('opacity', '0.5');
@@ -150,31 +246,23 @@
             success: function(data)
             {
                 $("#addSubmit").prop('disabled', false);
-                if (!data.error)
+                if (data && data.success)
                     swal("Successful!", data.success, "success")
                         .then((action) => {
                             window.location.href = '{{ route('proceeding-record.index') }}';
                         });
                 else
-                    swal("Error!", data.error, "error");
+                    swal("Error!", data && data.error ? data.error : "Unexpected response from the server.", "error");
 
             },
-            statusCode: {
-                422: function(responseObject, textStatus, jqXHR) {
-                    $("#addSubmit").prop('disabled', false);
-                    resetErrors();
-                    printErrMsg(responseObject.responseJSON.errors);
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-                500: function(responseObject, textStatus, errorThrown) {
-                    $("#addSubmit").prop('disabled', false);
-                    swal("Error occured!", "Something went wrong please try again", "error");
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                }
-            },
             error: function(xhr) {
+                $("#addSubmit").prop('disabled', false);
+                if (xhr.status === 422) {
+                    resetErrors();
+                    printErrMsg(xhr.responseJSON.errors);
+                } else {
+                    swal("Error!", xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : "Something went wrong. Please try again.", "error");
+                }
                 $('#preloader').css('opacity', '0');
                 $('#preloader').css('visibility', 'hidden');
             },
@@ -184,57 +272,5 @@
             },
         });
 
-    });
-</script>
-
-
-
-<script>
-    $(document).ready(function(){
-        $('body').on('change', '.selectMeetingId', function(){
-            let meetingId = $(this).val();
-            if(meetingId != ""){
-                getScheduleMeeting(meetingId);
-                $('body').find('.selectScheduleMeeting').removeClass('d-none');
-            }else{
-                $('body').find('.selectScheduleMeeting').html('');
-                $('body').find('.selectScheduleMeeting').addClass('d-none');
-            }
-        });
-
-        function getScheduleMeeting(id){
-            var url = "{{ route('proceeding-record.getScheduleMeeting', ':model_id') }}";
-            $.ajax({
-                url: url.replace(':model_id', id),
-                type: 'GET',
-                contentType: false,
-                processData: false,
-                beforeSend: function()
-                {
-                    $('#preloader').css('opacity', '0.5');
-                    $('#preloader').css('visibility', 'visible');
-                },
-                success: function(data) {
-                    let html = `<label class="col-form-label" for="schedule_meeting_id">Select Schedule Meeting Date(शेड्यूल मीटिंग तारीख निवडा) <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12" id="schedule_meeting_id" name="schedule_meeting_id" required>
-                                    <option value="">--Select Schedule Meeting--</option>
-                                `;
-                    $.each(data.scheduleMeetings, function(key, val){
-                        html += `<option value="${val.id}">${val.datetime}</option>`;
-                    });
-                    html += `</select>
-                                <span class="text-danger is-invalid schedule_meeting_id_err"></span>`;
-                    $('body').find('.selectScheduleMeeting').html(html);
-                },
-                error: function(xhr) {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-                complete: function() {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-            });
-        }
     });
 </script>

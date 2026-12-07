@@ -10,27 +10,37 @@ use App\Models\AssignScheduleMeetingDepartment;
 use App\Models\ScheduleMeeting;
 use App\Models\AssignDepartmentToTharav;
 use App\Models\UserMeeting;
+use App\Models\Goshwara;
 
 class TharavRepository
 {
     public function index()
     {
-        $tharav = Tharav::with(['meeting', 'assignTharavDepartment.department', 'scheduleMeeting'])
-            ->when(Auth::user()->hasRole('Clerk'), function ($query) {
-                return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
-            })->when(Auth::user()->hasRole('Department'), function ($q) {
-                $q->whereHas('assignTharavDepartment', function ($q) {
-                    $q->where('department_id', Auth::user()->department_id);
-                });
-            })->latest()->get();
-
-        return $tharav;
+        return Goshwara::with([
+            'meeting',
+            'department',
+            'tharav',
+            'scheduleMeetings' => function ($query) {
+                $query
+                    ->where('is_meeting_completed', 1)
+                    ->where('is_meeting_cancel', 0)
+                    ->latest('date');
+            },
+        ])->whereHas('scheduleMeetings', function ($query) {
+            $query->where('is_meeting_completed', 1)
+                ->where('is_meeting_cancel', 0);
+        })->when(Auth::user()->hasRole('Clerk'), function ($query) {
+            return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
+        })->when(Auth::user()->hasRole('Department'), function ($query) {
+            $query->where('department_id', Auth::user()->department_id);
+        })->latest('date')->get();
     }
 
     public function getScheduleMeeting($id)
     {
         return ScheduleMeeting::where('meeting_id', $id)->where([
-            'is_record_proceeding' => 1
+            'is_meeting_completed' => 1,
+            'is_meeting_cancel' => 0,
         ])->when(Auth::user()->hasRole('Clerk'), function ($query) {
             return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
         })->get();
@@ -45,31 +55,36 @@ class TharavRepository
     {
         DB::beginTransaction();
         try {
+            $goshwara = Goshwara::whereKey($request->goshwara_id)
+                ->whereHas('scheduleMeetings', function ($query) {
+                    $query->where('is_meeting_completed', 1)
+                        ->where('is_meeting_cancel', 0);
+                })
+                ->firstOrFail();
 
-            $request['date'] = date('Y-m-d', strtotime($request->date));
-            $request['time'] = date('H:i:s', strtotime($request->time));
-            $request['datetime'] = date('Y-m-d', strtotime($request->date)) . " " . date('H:i:s', strtotime($request->time));
-
-            $file = null;
-            if ($request->hasFile('uploadfile')) {
-                $file = $request->uploadfile->store('tharav');
-            }
-            $request['file'] = $file;
-
-            $tharav = Tharav::create($request->all());
-
-            if (isset($request->department_id)) {
-                for ($i = 0; $i < count($request->department_id); $i++) {
-                    AssignDepartmentToTharav::create([
-                        'tharav_id' => $tharav->id,
-                        'department_id' => $request->department_id[$i]
-                    ]);
-                }
+            if (Tharav::where('goshwara_id', $goshwara->id)->exists()) {
+                throw new \RuntimeException('A Tharav already exists for this Goshwara.');
             }
 
-            ScheduleMeeting::where('id', $request->schedule_meeting_id)->update([
-                'is_tharav_uploaded' => 1
+            $date = date('Y-m-d', strtotime($request->date));
+            $time = date('H:i:s', strtotime($request->time));
+            $file = $request->uploadfile->store('tharav');
+
+            $tharav = Tharav::create([
+                'goshwara_id' => $goshwara->id,
+                'date' => $date,
+                'time' => $time,
+                'datetime' => $date . ' ' . $time,
+                'file' => $file,
+                'remark' => $request->remark,
             ]);
+
+            if ($goshwara->department_id) {
+                AssignDepartmentToTharav::create([
+                    'tharav_id' => $tharav->id,
+                    'department_id' => $goshwara->department_id,
+                ]);
+            }
 
             DB::commit();
             return true;

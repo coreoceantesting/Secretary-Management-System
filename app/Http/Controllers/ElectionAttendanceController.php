@@ -20,6 +20,7 @@ class ElectionAttendanceController extends Controller
 
     public function index()
     {
+
         $attendances = $this->electionAttendanceRepository->index();
 
         return view('election.attendance.index')->with([

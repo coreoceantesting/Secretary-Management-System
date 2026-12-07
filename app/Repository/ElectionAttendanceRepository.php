@@ -17,6 +17,7 @@ class ElectionAttendanceRepository
 {
     public function index()
     {
+
         return ElectionScheduleMeeting::with(['electionAgenda', 'electionMeeting'])
             ->where([
                 'is_meeting_reschedule' => 0,

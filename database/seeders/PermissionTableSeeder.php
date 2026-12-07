@@ -605,6 +605,13 @@ class PermissionTableSeeder extends Seeder
                 'name' => 'signature.delete',
                 'group' => 'signature',
             ],
+              [
+                'id' => 129,
+                'name' => 'agenda-approval.pending',
+                'group' => 'agenda',
+            ]
+
+
         ];
 
         foreach ($permissions as $permission) {
@@ -618,4 +625,4 @@ class PermissionTableSeeder extends Seeder
         }
     }
 }
-election-
+

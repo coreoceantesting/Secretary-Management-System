@@ -22,27 +22,23 @@ class TharavRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'meeting_id' => 'required',
-            'schedule_meeting_id' => 'required',
+            'goshwara_id' => 'required|exists:goshwaras,id',
             'remark' => 'required',
             'date' => 'required',
             'time' => 'required',
             'uploadfile' => 'required|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG',
-            'department_id' => 'required'
         ];
     }
 
     public function messages()
     {
         return [
-            'meeting_id.required' => 'Please Select Meeting Committe',
-            'schedule_meeting_id.required' => 'Please select schedule meeting',
+            'goshwara_id.required' => 'Please select Goshwara',
             'uploadfile.required' => 'Please select file',
             'uploadfile.mimes' => 'Only image, pdf and doc file supported',
             'date.required' => 'Please enter date',
             'time.required' => 'Please enter time',
             'remark.required' => 'Please enter name',
-            'department_id.required' => 'Please select atleast one department'
         ];
     }
 }

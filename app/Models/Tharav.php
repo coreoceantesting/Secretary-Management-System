@@ -12,7 +12,12 @@ class Tharav extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['meeting_id', 'schedule_meeting_id', 'date', 'time', 'datetime', 'file', 'remark'];
+    protected $fillable = ['goshwara_id', 'meeting_id', 'schedule_meeting_id', 'date', 'time', 'datetime', 'file', 'remark'];
+
+    public function goshwara()
+    {
+        return $this->belongsTo(Goshwara::class, 'goshwara_id', 'id');
+    }
 
     public function meeting()
     {

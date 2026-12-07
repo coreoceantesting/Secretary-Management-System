@@ -31,12 +31,9 @@
                                         <td>{{ date('h:i A', strtotime($agenda->time)) }}</td>
                                         <td>{{ $agenda->place }}</td>
                                         <td>
-                                            <button class="approve-agenda btn btn-success btn-sm px-2 py-1" data-id="{{ $agenda->id }}" title="Approve Agenda">
-                                                <i class="fa fa-check"></i> Approve
-                                            </button>
-                                            <button class="reject-agenda btn btn-danger btn-sm px-2 py-1" data-id="{{ $agenda->id }}" title="Reject Agenda">
-                                                <i class="fa fa-times"></i> Reject
-                                            </button>
+                                            <a href="{{ route('agenda-approval.view', $agenda->id) }}" class="btn btn-info btn-sm px-2 py-1" title="View Agenda">
+                                                <i class="fa fa-eye"></i> View
+                                            </a>
                                         </td>
                                     </tr>
                                 @empty
@@ -54,90 +51,3 @@
 
 </x-admin.layout>
 
-<script>
-    $(document).on('click', '.approve-agenda', function() {
-        var agendaId = $(this).data('id');
-        
-        swal({
-            title: "Are you sure?",
-            text: "Do you want to approve this agenda?",
-            icon: "info",
-            buttons: ["Cancel", "Confirm"]
-        })
-        .then((confirmed) => {
-            if (confirmed) {
-                $.ajax({
-                    url: '{{ route('agenda-approval.approve', ':id') }}'.replace(':id', agendaId),
-                    type: 'POST',
-                    data: {
-                        '_token': "{{ csrf_token() }}"
-                    },
-                    beforeSend: function() {
-                        $('#preloader').css('opacity', '0.5');
-                        $('#preloader').css('visibility', 'visible');
-                    },
-                    success: function(data) {
-                        if (!data.error) {
-                            swal("Success!", data.success, "success")
-                                .then((action) => {
-                                    window.location.reload();
-                                });
-                        } else {
-                            swal("Error!", data.error, "error");
-                        }
-                    },
-                    error: function(error) {
-                        swal("Error!", "Something went wrong", "error");
-                    },
-                    complete: function() {
-                        $('#preloader').css('opacity', '0');
-                        $('#preloader').css('visibility', 'hidden');
-                    }
-                });
-            }
-        });
-    });
-
-    $(document).on('click', '.reject-agenda', function() {
-        var agendaId = $(this).data('id');
-        
-        swal({
-            title: "Are you sure?",
-            text: "Do you want to reject this agenda? It will be sent back for revision.",
-            icon: "warning",
-            buttons: ["Cancel", "Confirm"]
-        })
-        .then((confirmed) => {
-            if (confirmed) {
-                $.ajax({
-                    url: '{{ route('agenda-approval.reject', ':id') }}'.replace(':id', agendaId),
-                    type: 'POST',
-                    data: {
-                        '_token': "{{ csrf_token() }}"
-                    },
-                    beforeSend: function() {
-                        $('#preloader').css('opacity', '0.5');
-                        $('#preloader').css('visibility', 'visible');
-                    },
-                    success: function(data) {
-                        if (!data.error) {
-                            swal("Success!", data.success, "success")
-                                .then((action) => {
-                                    window.location.reload();
-                                });
-                        } else {
-                            swal("Error!", data.error, "error");
-                        }
-                    },
-                    error: function(error) {
-                        swal("Error!", "Something went wrong", "error");
-                    },
-                    complete: function() {
-                        $('#preloader').css('opacity', '0');
-                        $('#preloader').css('visibility', 'hidden');
-                    }
-                });
-            }
-        });
-    });
-</script>

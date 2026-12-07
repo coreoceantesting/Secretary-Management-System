@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use App\Mail\ProceedingRecordMail;
 use App\Models\UserMeeting;
 
@@ -16,12 +17,12 @@ class ProceedingRecordRepository
 {
     public function index()
     {
-        $proceddingRecords = ProceedingRecord::with(['meeting', 'scheduleMeeting'])
+        return ScheduleMeeting::with(['meeting', 'agenda', 'proceedingRecord'])
+            ->where('is_meeting_completed', 1)
+            ->where('is_meeting_cancel', 0)
             ->when(Auth::user()->hasRole('Clerk'), function ($query) {
                 return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
-            })->latest()->get();
-
-        return $proceddingRecords;
+            })->latest('date')->get();
     }
 
     public function getScheduleMeeting($id)
@@ -43,24 +44,29 @@ class ProceedingRecordRepository
     {
         DB::beginTransaction();
         try {
-            $request['date'] = date('Y-m-d', strtotime($request->date));
-            $request['time'] = date('H:i:s', strtotime($request->time));
-            $request['datetime'] = date('Y-m-d', strtotime($request->date)) . " " . date('H:i:s', strtotime($request->time));
+            $scheduleMeeting = ScheduleMeeting::findOrFail($request->schedule_meeting_id);
+            $date = date('Y-m-d', strtotime($request->date));
+            $time = date('H:i:s', strtotime($request->time));
 
             $file = null;
             if ($request->hasFile('uploadfile')) {
                 $file = $request->uploadfile->store('procedding-records');
             }
-            $request['file'] = $file;
-            $proceedingRecord = ProceedingRecord::create($request->all());
-
-            ScheduleMeeting::where('id', $request->schedule_meeting_id)->update([
-                'is_record_proceeding' => 1
+            $proceedingRecord = ProceedingRecord::create([
+                'meeting_id' => $scheduleMeeting->meeting_id,
+                'schedule_meeting_id' => $scheduleMeeting->id,
+                'date' => $date,
+                'time' => $time,
+                'datetime' => $date . ' ' . $time,
+                'file' => $file,
+                'remark' => $request->remark,
             ]);
+
+            ScheduleMeeting::whereKey($scheduleMeeting->id)->update(['is_record_proceeding' => 1]);
 
 
             // logic to send sms and email
-            $members = AssignMemberToMeeting::with(['member'])->where('meeting_id', $request->meeting_id)->get();
+            $members = AssignMemberToMeeting::with(['member'])->where('meeting_id', $scheduleMeeting->meeting_id)->get();
 
             $proceedingRecord = ProceedingRecord::with(['meeting'])->where('id', $proceedingRecord->id)->first();
 
@@ -78,5 +84,48 @@ class ProceedingRecordRepository
             DB::rollback();
             return false;
         }
+    }
+
+    public function update($request, $id)
+    {
+        $newFile = null;
+        $oldFile = null;
+        DB::beginTransaction();
+        try {
+            $proceedingRecord = ProceedingRecord::findOrFail($id);
+            $scheduleMeeting = ScheduleMeeting::findOrFail($proceedingRecord->schedule_meeting_id);
+            $date = date('Y-m-d', strtotime($request->date));
+            $time = date('H:i:s', strtotime($request->time));
+            $oldFile = $proceedingRecord->file;
+
+            if ($request->hasFile('uploadfile')) {
+                $newFile = $request->uploadfile->store('procedding-records');
+            }
+
+            $proceedingRecord->update([
+                'meeting_id' => $scheduleMeeting->meeting_id,
+                'date' => $date,
+                'time' => $time,
+                'datetime' => $date . ' ' . $time,
+                'remark' => $request->remark,
+                'file' => $newFile ?? $oldFile,
+            ]);
+            ScheduleMeeting::whereKey($scheduleMeeting->id)->update(['is_record_proceeding' => 1]);
+
+            DB::commit();
+        } catch (\Exception $e) {
+            Log::info($e);
+            DB::rollback();
+            if ($newFile) {
+                Storage::delete($newFile);
+            }
+            return false;
+        }
+
+        if ($newFile && $oldFile) {
+            Storage::delete($oldFile);
+        }
+
+        return true;
     }
 }

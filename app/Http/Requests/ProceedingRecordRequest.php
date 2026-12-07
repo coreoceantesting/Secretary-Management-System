@@ -21,13 +21,17 @@ class ProceedingRecordRequest extends FormRequest
      */
     public function rules(): array
     {
+        $uploadFileRule = $this->isMethod('put')
+            ? 'nullable|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG'
+            : 'required|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG';
+
         return [
             'meeting_id' => 'required',
             'schedule_meeting_id' => 'required',
             'remark' => 'required',
             'date' => 'required',
             'time' => 'required',
-            'uploadfile' => 'required|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG',
+            'uploadfile' => $uploadFileRule,
         ];
     }
 

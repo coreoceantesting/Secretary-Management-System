@@ -204,11 +204,6 @@ class AttendanceRepository
         DB::beginTransaction();
         try {
             DB::commit();
-            // ScheduleMeeting::where('id', $request->schedule_meeting_id)->update(['is_meeting_completed' => 1]);
-
-            // SuplimentryAgenda::where('schedule_meeting_id', $request->schedule_meeting_id)->update([
-            //     'is_meeting_completed' => 1
-            // ]);
 
             if ($request->dataDepartmentAttendanceId != "") {
                 $department = DepartmentAttendance::updateOrCreate([
@@ -236,6 +231,30 @@ class AttendanceRepository
             Log::info($e);
             DB::rollback();
             return [false];
+        }
+    }
+
+    public function getAgendaGoshwaras($agendaId)
+    {
+        return \App\Models\AssignGoshwaraToAgenda::with(['goshwara.department'])
+            ->where('agenda_id', $agendaId)
+            ->get()
+            ->pluck('goshwara');
+    }
+
+    public function updateGoshwaraStatus($request)
+    {
+        DB::beginTransaction();
+        try {
+            \App\Models\Goshwara::where('id', $request->goshwara_id)->update([
+                'status' => $request->status
+            ]);
+            DB::commit();
+            return true;
+        } catch (\Exception $e) {
+            Log::info($e);
+            DB::rollback();
+            return false;
         }
     }
 }

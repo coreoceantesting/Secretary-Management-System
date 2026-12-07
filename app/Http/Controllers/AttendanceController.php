@@ -21,6 +21,7 @@ class AttendanceController extends Controller
     public function index()
     {
         $attendances = $this->attendanceRepository->index();
+        //dd($attendances);
 
         return view('attendance.index')->with([
             'attendances' => $attendances
@@ -30,6 +31,18 @@ class AttendanceController extends Controller
     public function store(AttendanceRequest $request)
     {
         $attendances = $this->attendanceRepository->store($request);
+
+        if ($request->ajax()) {
+            if (! $attendances) {
+                return response()->json(['error' => 'Unable to save attendance. Please try again.'], 500);
+            }
+
+            return response()->json(['success' => 'Attendance taken successfully!']);
+        }
+
+        if (! $attendances) {
+            return back()->withInput()->with('error', 'Unable to save attendance. Please try again.');
+        }
 
         return redirect()->route('attendance.show', $request->schedule_meeting_id)->with('success', 'Attendance taken successfully');
     }
@@ -43,12 +56,10 @@ class AttendanceController extends Controller
         }
 
         $members = $this->attendanceRepository->getMeetingMembers($attendance->meeting_id);
-        // return $members;
         $attendanceMarks = $this->attendanceRepository->getPresentAttendence($id);
-
         $departmentAttendanceMarks = $this->attendanceRepository->getDepartmentPresentAttendence($id);
-
         $departments = $this->commonRepository->getDepartments();
+        $goshwaras = $this->attendanceRepository->getAgendaGoshwaras($attendance->agenda_id);
 
         return view('attendance.show')->with([
             'attendance' => $attendance,
@@ -56,6 +67,7 @@ class AttendanceController extends Controller
             'attendanceMarks' => $attendanceMarks,
             'departmentAttendanceMarks' => $departmentAttendanceMarks,
             'departments' => $departments,
+            'goshwaras' => $goshwaras,
         ]);
     }
 
@@ -83,6 +95,19 @@ class AttendanceController extends Controller
                 return response()->json(['success' => 'Attendance updated successfully!', 'id' => $request->id, 'departmentAttenceId' => $attendance[1]]);
             } else {
                 return response()->json(['error' => 'Something went wrong please try again', 'id' => $request->id]);
+            }
+        }
+    }
+
+    public function updateGoshwaraStatus(Request $request)
+    {
+        if ($request->ajax()) {
+            $goshwara = $this->attendanceRepository->updateGoshwaraStatus($request);
+
+            if ($goshwara) {
+                return response()->json(['success' => 'Goshwara status updated successfully!']);
+            } else {
+                return response()->json(['error' => 'Something went wrong please try again']);
             }
         }
     }

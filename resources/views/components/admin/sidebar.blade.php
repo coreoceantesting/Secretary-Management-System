@@ -209,9 +209,9 @@
 
 
 
-                @canany(['agenda.view', 'suplimentry-agenda.view'])
+                @canany(['agenda.view', 'suplimentry-agenda.view', 'agenda-approval.pending'])
                     <li class="nav-item">
-                        <a class="nav-link menu-link {{ (request()->routeIs('agenda.*') && !(Auth::user()->hasRole('Mayor') && request()->routeIs('agenda.index'))) ? 'active' : '' }} {{ request()->routeIs('suplimentry-agenda.*') ? 'active' : '' }}"
+                        <a class="nav-link menu-link {{ request()->routeIs('agenda.*') ? 'active' : '' }} {{ request()->routeIs('suplimentry-agenda.*') ? 'active' : '' }}"
                             href="#sidebarAgenda" data-bs-toggle="collapse" role="button" aria-expanded="false"
                             aria-controls="sidebarAgenda">
                             <i class="bx bxs-hourglass-top"></i>
@@ -232,6 +232,13 @@
                                             data-key="t-horizontal">Final Agenda</a>
                                     </li>
 
+                                @endcan
+                                @can('agenda-approval.pending')
+                                    <li class="nav-item">
+                                        <a href="{{ route('agenda-approval.pending') }}"
+                                            class="nav-link {{ request()->routeIs('agenda-approval.pending') ? 'active' : '' }}"
+                                            data-key="t-horizontal">Pending Approvals</a>
+                                    </li>
                                 @endcan
 
                                 @can('suplimentry-agenda.view')

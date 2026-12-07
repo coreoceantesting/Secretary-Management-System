@@ -10,6 +10,7 @@
             <div class="card">
                 <form class="theme-form" name="Question" id="Question" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="goshwara_id" id="goshwaraId">
 
                     <div class="card-header">
                         <h4 class="card-title">Add Tharav(थराव जोडा)</h4>
@@ -17,16 +18,21 @@
                     <div class="card-body">
                         <div class="mb-3 row">
                             <div class="col-md-4">
-                                <label class="col-form-label" for="meeting_id">Select Meeting Committe(मीटिंग निवडा) <span class="text-danger">*</span></label>
-                                <select name="meeting_id" id="meeting_id" required class="form-select selectMeetingId">
-                                    <option value="">Select Meeting Committe</option>
-                                    @foreach($meetings as $meeting)
-                                    <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid meeting_id_err"></span>
+                                <label class="col-form-label">Goshwara</label>
+                                <div id="selectedGoshwara" class="form-control-plaintext"></div>
                             </div>
-                            <div class="col-md-4 selectScheduleMeeting d-none"></div>
+                            <div class="col-md-4">
+                                <label class="col-form-label">Meeting</label>
+                                <div id="selectedMeeting" class="form-control-plaintext"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="col-form-label">Schedule Meeting</label>
+                                <div id="selectedScheduleMeeting" class="form-control-plaintext"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="col-form-label">Department</label>
+                                <div id="selectedDepartment" class="form-control-plaintext"></div>
+                            </div>
                             <div class="col-md-4">
                                 <label class="col-form-label" for="date">Date(तारीख) <span class="text-danger">*</span></label>
                                 <input class="form-control" id="date" name="date" max="9999-12-31" type="date" placeholder="Enter date" value="{{ date('Y-m-d') }}" readonly>
@@ -47,19 +53,12 @@
                                 <input class="form-control" id="uploadfile" name="uploadfile" type="file" required>
                                 <span class="text-danger is-invalid uploadfile_err"></span>
                             </div>
-                            <div class="col-md-4 selectDepartment d-none">
-                                <label class="col-form-label" for="department_id1">Select Department(विभाग निवडा) <span class="text-danger">*</span></label>
-                                <select multiple class="js-example-basic-multiple col-sm-12" id="department_id1" name="department_id[]" required>
-
-                                </select>
-                                <span class="text-danger is-invalid department_id_err"></span>
-                            </div>
                         </div>
 
                     </div>
                     <div class="card-footer">
                         <button type="submit" class="btn btn-primary" id="addSubmit">Submit</button>
-                        <button type="reset" class="btn btn-warning">Reset</button>
+                        <button type="button" class="btn btn-secondary" id="cancelTharav">Cancel</button>
                     </div>
                 </form>
             </div>
@@ -91,38 +90,70 @@
                             <thead>
                                 <tr>
                                     <th>Sr no.</th>
+                                    <th>Goshwara No.</th>
+                                    <th>Goshwara Subject</th>
+                                    <th>Department</th>
                                     <th>Meeting Name</th>
                                     <th>Meeting No.</th>
-                                    <th>Date</th>
-                                    <th>Department</th>
-                                    <th>Remark</th>
-                                    <th>Tharav File</th>
-                                    <th>Ask Question</th>
+                                    <th>Meeting Date</th>
+                                    @canany(['tharav.view', 'tharav.create'])<th>Action</th>@endcanany
+                                    {{-- <th>Questions</th> --}}
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($tharavs as $tharav)
+                                @forelse ($goshwaras as $goshwara)
+                                    @php
+                                        $closedScheduleMeeting = $goshwara->scheduleMeetings->first();
+                                        $tharav = $goshwara->tharav;
+                                    @endphp
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $tharav->meeting?->name ?? '-' }}</td>
-                                        <td>{{ $tharav->scheduleMeeting?->unique_id ?? '-' }}</td>
-                                        <td>{{ ($tharav->date) ? date('d-m-Y', strtotime($tharav->date)) : '-' }}</td>
+                                        <td>{{ $goshwara->outward_no ?? '-' }}</td>
+                                        <td>{{ $goshwara->subject ?? '-' }}</td>
+                                        <td>{{ $goshwara->department?->name ?? '-' }}</td>
+                                        <td>{{ $goshwara->meeting?->name ?? '-' }}</td>
+                                        <td>{{ $closedScheduleMeeting?->unique_id ?? '-' }}</td>
+                                        <td>{{ $closedScheduleMeeting?->date ? date('d-m-Y', strtotime($closedScheduleMeeting->date)) : '-' }}</td>
+                                        @canany(['tharav.view', 'tharav.create'])
                                         <td>
-                                            @foreach($tharav->assignTharavDepartment as $department)
-                                            {{ $loop->iteration. ". " .$department?->department?->name }}<br>
-                                            @endforeach
-                                            {{-- {{ $tharav->meeting?->name ?? '-' }} --}}
+                                            @if($tharav)
+                                                @can('tharav.view')
+                                                    @if($tharav->file)
+                                                        <a target="_blank" href="{{ asset('storage/'.$tharav->file) }}" class="btn btn-sm btn-primary">View Tharav</a>
+                                                    @else
+                                                        <span class="text-muted">Tharav uploaded</span>
+                                                    @endif
+                                                @endcan
+                                            @else
+                                                @can('tharav.create')
+                                                    @if($closedScheduleMeeting)
+                                                        <button type="button" class="btn btn-sm btn-success addTharavBtn"
+                                                            data-goshwara-id="{{ $goshwara->id }}"
+                                                            data-goshwara-name="{{ $goshwara->outward_no }} - {{ $goshwara->subject }}"
+                                                            data-department-name="{{ $goshwara->department?->name }}"
+                                                            data-meeting-name="{{ $goshwara->meeting?->name }}"
+                                                            data-schedule-name="{{ $closedScheduleMeeting->unique_id }}"
+                                                            data-date="{{ date('Y-m-d') }}"
+                                                            data-time="{{ date('H:i') }}">Add Tharav</button>
+                                                    @endif
+                                                @endcan
+                                            @endif
                                         </td>
-                                        <td>{{ ($tharav->remark) ? $tharav->remark : '-' }}</td>
-                                        <td><a target="_blank" href="{{ asset('storage/'.$tharav->file) }}" class="btn btn-sm btn-primary">View File</a></td>
-                                        <td>
-                                            @if(Auth::user()->hasRole(['Home Department', 'Clerk']))
+                                        @endcanany
+                                        {{-- <td>
+                                            @if($tharav && Auth::user()->hasRole(['Home Department', 'Clerk']))
                                                 <button class="btn btn-primary askQuestionBtn btn-sm" data-id="{{ $tharav->id }}">Ask Question</button>
                                             @endif
-                                            <button class="btn btn-success viewResponseBtn btn-sm" data-id="{{ $tharav->id }}">View Question / Response</button>
-                                        </td>
+                                            @if($tharav)
+                                                <button class="btn btn-success viewResponseBtn btn-sm" data-id="{{ $tharav->id }}">View Question / Response</button>
+                                            @endif
+                                        </td> --}}
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="9" class="text-center">No Goshwaras from closed meetings found.</td>
+                                    </tr>
+                                @endforelse
                         </table>
                     </div>
                 </div>
@@ -501,93 +532,25 @@
 
 <script>
     $(document).ready(function(){
-        $('body').on('change', '.selectMeetingId', function(){
-            let meetingId = $(this).val();
-            if(meetingId != ""){
-                getScheduleMeeting(meetingId);
-                $('body').find('.selectScheduleMeeting').removeClass('d-none');
-            }else{
-                $('body').find('.selectScheduleMeeting').html('');
-                $('body').find('.selectScheduleMeeting').addClass('d-none');
-            }
+        $('body').on('click', '.addTharavBtn', function() {
+            const button = this;
+            const form = $('#Question');
+            form[0].reset();
+
+            $('#goshwaraId').val(button.dataset.goshwaraId);
+            $('#selectedGoshwara').text(button.dataset.goshwaraName);
+            $('#selectedMeeting').text(button.dataset.meetingName);
+            $('#selectedScheduleMeeting').text(button.dataset.scheduleName);
+            $('#selectedDepartment').text(button.dataset.departmentName);
+            $('#date').val(button.dataset.date);
+            $('#time').val(button.dataset.time);
+            $('#addContainer').show();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        function getScheduleMeeting(id){
-            var url = "{{ route('tharav.getScheduleMeeting', ':model_id') }}";
-            $.ajax({
-                url: url.replace(':model_id', id),
-                type: 'GET',
-                contentType: false,
-                processData: false,
-                beforeSend: function()
-                {
-                    $('#preloader').css('opacity', '0.5');
-                    $('#preloader').css('visibility', 'visible');
-                },
-                success: function(data) {
-                    let html = `<label class="col-form-label" for="schedule_meeting_id">Select Schedule Meeting Date(शेड्यूल मीटिंग तारीख निवडा) <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12 selectChnageScheduleMeetingDetails" id="schedule_meeting_id" name="schedule_meeting_id">
-                                    <option value="">--Select Schedule Meeting--</option>
-                                `;
-                    $.each(data.scheduleMeetings, function(key, val){
-                        html += `<option value="${val.id}">${val.datetime}</option>`;
-                    });
-                    html += `</select>
-                                <span class="text-danger is-invalid schedule_meeting_id_err"></span>`;
-                    $('body').find('.selectScheduleMeeting').html(html);
-                },
-                error: function(xhr) {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-                complete: function() {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-            });
-        }
-
-
-        $('body').on('change', '.selectChnageScheduleMeetingDetails', function(){
-            let scheduleMeetingId = $(this).val();
-
-            if(scheduleMeetingId != ""){
-                getScheduleMeetingDetails(scheduleMeetingId);
-                $('body').find('.selectScheduleMeetingDetails').removeClass('d-none');
-                $('body').find('.selectDepartment').removeClass('d-none')
-            }else{
-                $('body').find('.selectScheduleMeetingDetails').html('');
-                $('body').find('.selectScheduleMeetingDetails').addClass('d-none');
-                $('body').find('.selectDepartment').addClass('d-none')
-            }
+        $('#cancelTharav').on('click', function() {
+            $('#addContainer').hide();
+            $('#Question')[0].reset();
         });
-
-        function getScheduleMeetingDetails(id){
-            var url = "{{ route('tharav.getScheduleMeetingDepartment', ':model_id') }}";
-            $.ajax({
-                url: url.replace(':model_id', id),
-                type: 'GET',
-                contentType: false,
-                processData: false,
-                beforeSend: function()
-                {
-                    $('#preloader').css('opacity', '0.5');
-                    $('#preloader').css('visibility', 'visible');
-                },
-                success: function(data) {
-                    if(data.status == 200){
-                        $('body').find('.selectDepartment').find('.js-example-basic-multiple').html(data.department);
-                    }
-                },
-                error: function(xhr) {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-                complete: function() {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-            });
-        }
     });
 </script>

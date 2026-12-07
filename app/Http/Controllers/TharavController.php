@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Repository\TharavRepository;
-use App\Repository\CommonRepository;
 use App\Http\Requests\TharavRequest;
 use App\Models\AssignDepartmentToTharav;
 use App\Models\TharavQuestion;
@@ -14,23 +13,18 @@ use Illuminate\Support\Facades\DB;
 class TharavController extends Controller
 {
     protected $tharavRepository;
-    protected $commonRepository;
 
-    public function __construct(TharavRepository $tharavRepository, CommonRepository $commonRepository)
+    public function __construct(TharavRepository $tharavRepository)
     {
         $this->tharavRepository = $tharavRepository;
-        $this->commonRepository = $commonRepository;
     }
 
     public function index()
     {
-        $tharavs  = $this->tharavRepository->index();
-
-        $meetings = $this->commonRepository->getGeneratedProceedingRecordMeeting();
+        $goshwaras = $this->tharavRepository->index();
 
         return view('tharav.index')->with([
-            'tharavs' => $tharavs,
-            'meetings' => $meetings
+            'goshwaras' => $goshwaras
         ]);
     }
 

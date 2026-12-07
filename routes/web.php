@@ -132,7 +132,9 @@ Route::middleware(['auth', 'PreventBackHistory'])->group(function () {
 
     // route for agenda approval
     Route::get('agenda-approval/pending', [App\Http\Controllers\AgendaApprovalController::class, 'pendingAgendas'])->name('agenda-approval.pending');
+    Route::get('agenda-approval/{id}/view', [App\Http\Controllers\AgendaApprovalController::class, 'view'])->name('agenda-approval.view');
     Route::post('agenda-approval/{id}/approve', [App\Http\Controllers\AgendaApprovalController::class, 'approve'])->name('agenda-approval.approve');
+    Route::post('agenda-approval/{id}/forward', [App\Http\Controllers\AgendaApprovalController::class, 'forward'])->name('agenda-approval.forward');
     Route::post('agenda-approval/{id}/reject', [App\Http\Controllers\AgendaApprovalController::class, 'reject'])->name('agenda-approval.reject');
 
     // route for election agenda
@@ -232,6 +234,7 @@ Route::middleware(['auth', 'PreventBackHistory'])->group(function () {
     // route for attendance
     Route::post('attendance/update/singleMark', [AttendanceController::class, 'saveSingleMark'])->name('attendance.saveSingleMark');
     Route::post('attendance/update/saveDepartmentSingleMark', [AttendanceController::class, 'saveDepartmentSingleMark'])->name('attendance.saveDepartmentSingleMark');
+    Route::post('attendance/update/goshwara-status', [AttendanceController::class, 'updateGoshwaraStatus'])->name('attendance.updateGoshwaraStatus');
     Route::get('attendance/startMeetingSendSms', [AttendanceController::class, 'startMeetingSendSms'])->name('attendance.startMeetingSendSms');
     Route::resource('attendance', AttendanceController::class);
     // end of route for attendance

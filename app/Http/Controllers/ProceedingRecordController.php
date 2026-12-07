@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Repository\ProceedingRecordRepository;
-use App\Repository\CommonRepository;
 use App\Models\Agenda;
 use App\Models\Department;
 use App\Models\SuplimentryAgenda;
@@ -20,23 +19,18 @@ use PDF;
 class ProceedingRecordController extends Controller
 {
     protected $proceedingRecordRepository;
-    protected $commonRepository;
 
-    public function __construct(ProceedingRecordRepository $proceedingRecordRepository, CommonRepository $commonRepository)
+    public function __construct(ProceedingRecordRepository $proceedingRecordRepository)
     {
         $this->proceedingRecordRepository = $proceedingRecordRepository;
-        $this->commonRepository = $commonRepository;
     }
 
     public function index()
     {
-        $proceedingRecords = $this->proceedingRecordRepository->index();
-
-        $meetings = $this->commonRepository->getCompletedMeeting();
+        $scheduleMeetings = $this->proceedingRecordRepository->index();
 
         return view('proceeding-record.index')->with([
-            'proceedingRecords' => $proceedingRecords,
-            'meetings' => $meetings
+            'scheduleMeetings' => $scheduleMeetings
         ]);
     }
 
@@ -66,6 +60,17 @@ class ProceedingRecordController extends Controller
         } else {
             return response()->json(['error' => 'Something went wrong please try again']);
         }
+    }
+
+    public function update(ProceedingRecordRequest $request, $id)
+    {
+        $proceedingRecord = $this->proceedingRecordRepository->update($request, $id);
+
+        if ($proceedingRecord) {
+            return response()->json(['success' => 'Proceeding Record updated successfully!']);
+        }
+
+        return response()->json(['error' => 'Something went wrong please try again'], 500);
     }
 
     public function show($id)

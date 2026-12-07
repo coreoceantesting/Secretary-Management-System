@@ -27,12 +27,15 @@ class SuplimentryAgendaRepository
     {
         DB::beginTransaction();
         try {
+            $scheduleMeeting = ScheduleMeeting::findOrFail($request->schedule_meeting_id);
             $file = null;
             if ($request->hasFile('agendafile')) {
                 $file = $request->agendafile->store('suplimentry-agenda');
             }
             $request['file'] = $file;
-            SuplimentryAgenda::create($request->all());
+            $agendaData = $request->all();
+            $agendaData['meeting_id'] = $scheduleMeeting->meeting_id;
+            SuplimentryAgenda::create($agendaData);
 
             DB::commit();
             return true;
@@ -52,6 +55,7 @@ class SuplimentryAgendaRepository
     {
         DB::beginTransaction();
         try {
+            $scheduleMeeting = ScheduleMeeting::findOrFail($request->schedule_meeting_id);
             $agenda = SuplimentryAgenda::find($id);
             $file = $agenda->file;
             if ($request->hasFile('agendafile')) {
@@ -63,7 +67,9 @@ class SuplimentryAgendaRepository
                 $file = $request->agendafile->store('suplimentry-agenda');
             }
             $request['file'] = $file;
-            $agenda->update($request->all());
+            $agendaData = $request->all();
+            $agendaData['meeting_id'] = $scheduleMeeting->meeting_id;
+            $agenda->update($agendaData);
 
             DB::commit();
             return true;
