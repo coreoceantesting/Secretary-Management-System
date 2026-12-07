@@ -154,9 +154,6 @@ class AgendaController extends Controller
     {
         $agendas = $this->agendaRepository->finalAgendaList();
 
-        // Load latest schedule meeting with proceeding record and tharav relationships
-        $agendas->load(['latestScheduleMeeting.proceedingRecord', 'latestScheduleMeeting.tharav']);
-
         return view('agenda.list')->with([
             'agendas' => $agendas
         ]);

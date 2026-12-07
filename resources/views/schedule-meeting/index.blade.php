@@ -1,6 +1,6 @@
 <x-admin.layout>
-    <x-slot name="title">Schedule Meeting(बैठकीचे वेळापत्रक)</x-slot>
-    <x-slot name="heading">Schedule Meeting(बैठकीचे वेळापत्रक)</x-slot>
+    <x-slot name="title">Meeting Details</x-slot>
+    <x-slot name="heading">Meeting Details</x-slot>
     {{-- <x-slot name="subheading">Test</x-slot> --}}
 
     @push('styles')
@@ -82,18 +82,6 @@
     <div class="row">
         <div class="col-lg-12">
             <div class="card">
-                @can('schedule_meeting.create')
-                <div class="card-header">
-                    <div class="row">
-                        <div class="col-sm-6">
-                            <div class="">
-                                <button id="addToTable" class="btn btn-primary">Add <i class="fa fa-plus"></i></button>
-                                <button id="btnCancel" class="btn btn-danger" style="display:none;">Cancel</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endcan
                 <div class="card-body">
                     <div class="table-responsive">
                         <table id="buttons-datatables" class="table table-bordered nowrap align-middle" style="width:100%">
@@ -106,6 +94,7 @@
                                     <th>Agenda File</th>
                                     <th>Date</th>
                                     <th>Time</th>
+                                    <th>Status</th>
                                     <th>Meeting Venue</th>
                                     <th>Action</th>
                                 </tr>
@@ -120,6 +109,19 @@
                                         <td><a href="{{ asset('storage/'.$scheduleMeeting->agenda->pdf) }}" class="btn btn-primary btn-sm" target="_blank">View File</a></td>
                                         <td>{{ date('d-m-Y', strtotime($scheduleMeeting->date)) }}</td>
                                         <td>{{ date('h:i A', strtotime($scheduleMeeting->time)) }}</td>
+                                        @php
+                                            $meetingDateTime = $scheduleMeeting->datetime
+                                                ?: ($scheduleMeeting->date && $scheduleMeeting->time
+                                                    ? $scheduleMeeting->date . ' ' . $scheduleMeeting->time
+                                                    : null);
+                                            $meetingStatus = $scheduleMeeting->is_meeting_completed
+                                                ? 'Closed'
+                                                : ($meetingDateTime && now()->lt($meetingDateTime) ? 'Upcoming' : 'In-progress');
+                                            $statusClass = $meetingStatus === 'Upcoming'
+                                                ? 'bg-info'
+                                                : ($meetingStatus === 'In-progress' ? 'bg-warning text-dark' : 'bg-success');
+                                        @endphp
+                                        <td><span class="badge {{ $statusClass }}">{{ $meetingStatus }}</span></td>
                                         <td>{{ $scheduleMeeting->place }}</td>
 
                                         <td>
@@ -129,9 +131,9 @@
                                             </a>
                                             @endcan
                                             @can('schedule_meeting.cancel')
-                                            @if(!$scheduleMeeting->is_meeting_cancel)
+                                            @if(!$scheduleMeeting->is_meeting_cancel && !$scheduleMeeting->is_meeting_completed)
                                             <button class="btn btn-primary btn-sm text-cancel px-2 py-1" title="Cancel Schedule Meeting"  data-bs-toggle="modal" data-bs-target="#signupModals" data-id="{{ $scheduleMeeting->id }}">Cancel Meeting </button>
-                                            @else
+                                            @elseif($scheduleMeeting->is_meeting_cancel)
                                             <button class="btn btn-success btn-sm px-2 py-1">Canceled </button>
                                             @endif
                                             @endcan

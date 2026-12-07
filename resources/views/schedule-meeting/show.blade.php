@@ -1,6 +1,6 @@
 <x-admin.layout>
-    <x-slot name="title">Schedule Meeting(बैठकीचे वेळापत्रक)</x-slot>
-    <x-slot name="heading">Schedule Meeting(बैठकीचे वेळापत्रक)</x-slot>
+    <x-slot name="title">Meeting Details</x-slot>
+    <x-slot name="heading">Meeting Details</x-slot>
     {{-- <x-slot name="subheading">Test</x-slot> --}}
 
 
@@ -9,7 +9,7 @@
             <div class="col-sm-12">
                 <div class="card">
                     <div class="card-header">
-                        <h4 class="card-title">Schedule Meeting(बैठकीचे वेळापत्रक)</h4>
+                        <h4 class="card-title">Meeting Details</h4>
                     </div>
                     <div class="card-body">
                         <div class="mb-3 row">

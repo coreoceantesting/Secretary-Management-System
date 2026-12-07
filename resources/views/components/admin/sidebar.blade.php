@@ -269,7 +269,7 @@
                                     <li class="nav-item">
                                         <a href="{{ route('schedule-meeting.index') }}"
                                             class="nav-link {{ request()->routeIs('schedule-meeting.*') ? 'active' : '' }}"
-                                            data-key="t-horizontal">Schedule&nbsp;Meeting(बैठकीचे वेळापत्रक)</a>
+                                            data-key="t-horizontal">Meeting Details</a>
                                     </li>
                                 @endcan
 
@@ -282,6 +282,16 @@
                                 @endcan
                             </ul>
                         </div>
+                    </li>
+                @endcan
+
+                                @can('attendance.view')
+                    <li class="nav-item">
+                        <a class="nav-link menu-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}"
+                            href="{{ route('attendance.index') }}">
+                            <i class="bx bx-bell"></i>
+                            <span data-key="t-dashboards">Attendance</span>
+                        </a>
                     </li>
                 @endcan
 
@@ -426,15 +436,7 @@
                     </li>
                 @endcan --}}
 
-                @can('attendance.view')
-                    <li class="nav-item">
-                        <a class="nav-link menu-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}"
-                            href="{{ route('attendance.index') }}">
-                            <i class="bx bx-bell"></i>
-                            <span data-key="t-dashboards">Attendance</span>
-                        </a>
-                    </li>
-                @endcan
+
 
 
 

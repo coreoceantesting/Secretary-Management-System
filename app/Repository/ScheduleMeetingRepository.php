@@ -23,11 +23,10 @@ class ScheduleMeetingRepository
             ->whereNull('schedule_meeting_id')
             ->where([
                 'is_meeting_reschedule' => 0,
-                'is_meeting_completed' => 0,
                 'is_meeting_cancel' => 0
             ])->when(Auth::user()->hasRole('Clerk'), function ($query) {
                 return $query->whereIn('meeting_id', UserMeeting::where('user_id', Auth::user()->id)->pluck('meeting_id')->toArray());
-            })->whereDate('date', '>=', date('Y-m-d'));
+            });
 
         if (Auth::user()->hasRole('Department')) {
             $scheduleMeeting = $scheduleMeeting->whereHas('assignScheduleMeetingDepartment', function ($q) {
