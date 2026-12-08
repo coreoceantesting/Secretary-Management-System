@@ -40,11 +40,12 @@
                                     <tr>
                                         <th>Sr no.</th>
                                         @if(Auth::user()->roles[0]->name != "Department")<th>Department</th>@endif
-                                        <th>Meeting</th>
+                                        <th>Meeting Committe</th>
                                         <th>Goshwara Subject</th>
                                         <th>Outward No</th>
                                         <th>Sent Date</th>
                                         <th>Goshwara</th>
+                                        <th>Goshwara Status</th>
                                         <th>Mayor Status</th>
                                     </tr>
                                 </thead>
@@ -59,6 +60,15 @@
                                             <td>{{ date('d-m-Y h:i A', strtotime($goshwara->date)) }}</td>
                                             <td>
                                                 <a href="{{ asset('storage/'.$goshwara->file) }}" class="btn btn-primary btn-sm" target="_blank">View File</a>
+                                            </td>
+                                            <td>
+                                                @if(($goshwara->status ?? 'pending') == 'closed')
+                                                    <span class="badge bg-success">Closed (samapt)</span>
+                                                @elseif(($goshwara->status ?? 'pending') == 'suspended')
+                                                    <span class="badge bg-danger">Suspended (stagit)</span>
+                                                @else
+                                                    <span class="badge bg-warning text-dark">Pending</span>
+                                                @endif
                                             </td>
                                             <td>
                                                 @if($goshwara->is_mayor_selected)

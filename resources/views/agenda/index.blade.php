@@ -64,11 +64,12 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Meeting Name</th>
+                                    <th>Meeting Committee</th>
                                     <th>Department</th>
                                     <th>Goshwara Outward no.</th>
                                     <th>Goshwara Subject</th>
                                     <th>Goshwara File</th>
+                                    <th>Goshwara Status</th>
                                 </tr>
                             </thead>
                             <tbody class="showGoshwaraTableTbodyData">
@@ -147,11 +148,12 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Meeting Name</th>
+                                    <th>Meeting Committee</th>
                                     <th>Department</th>
                                     <th>Goshwara Outward no.</th>
                                     <th>Goshwara Subject</th>
                                     <th>Goshwara File</th>
+                                    <th>Goshwara Status</th>
                                 </tr>
                             </thead>
                             <tbody class="showEditGoshwaraTableTbodyData">
@@ -192,7 +194,7 @@
                             <thead>
                                 <tr>
                                     <th>Sr no.</th>
-                                    <th>Meeting</th>
+                                    <th>Meeting Committee</th>
 
                                     <th>Department</th>
                                     <th>Agenda Subject</th>
@@ -559,6 +561,7 @@
                                     <td>${val.subject ?? '-'}</td>
 
                                     <td><a target="_blank" href="{{ asset('storage') }}/${val.file}" class="btn btn-primary btn-sm">View</a></td>
+                                    <td>${val.status === 'closed' ? 'Closed (samapt)' : val.status === 'suspended' ? 'Suspended (stagit)' : 'Pending'}</td>
                                 </tr>`;
                     });
 

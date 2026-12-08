@@ -11,7 +11,7 @@
                             <thead>
                                 <tr>
                                     <th>Sr no.</th>
-                                    <th>Meeting</th>
+                                    <th>Meeting Committee</th>
                                     <th>Meeting No.</th>
                                     <th>Agenda Subject</th>
                                     <th>Date</th>

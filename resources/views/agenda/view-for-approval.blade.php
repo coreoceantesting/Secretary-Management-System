@@ -19,7 +19,7 @@
 
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <p><strong>Meeting:</strong> {{ $agenda->meeting?->name }}</p>
+                            <p><strong>Meeting Committee:</strong> {{ $agenda->meeting?->name }}</p>
                         </div>
                         <div class="col-md-6">
                             <p><strong>Meeting No.:</strong> {{ $agenda->latestScheduleMeeting?->unique_id }}</p>
@@ -68,6 +68,7 @@
                                                 <th>Goshwara No.</th>
                                                 <th>Department</th>
                                                 <th>Subject</th>
+                                                <th>Goshwara Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -77,6 +78,15 @@
                                                     <td>{{ $goshwara->goshwara?->goshwara_no }}</td>
                                                     <td>{{ $goshwara->goshwara?->department?->name }}</td>
                                                     <td>{{ $goshwara->goshwara?->subject }}</td>
+                                                    <td>
+                                                        @if(($goshwara->goshwara?->status ?? 'pending') == 'closed')
+                                                            Closed (samapt)
+                                                        @elseif(($goshwara->goshwara?->status ?? 'pending') == 'suspended')
+                                                            Suspended (stagit)
+                                                        @else
+                                                            Pending
+                                                        @endif
+                                                    </td>
                                                 </tr>
                                             @endforeach
                                         </tbody>

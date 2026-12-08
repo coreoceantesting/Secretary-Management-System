@@ -75,6 +75,11 @@ class AgendaController extends Controller
 
         $goshwaraHtml = '';
         foreach ($goshwaras as $goshwara) {
+            $goshwaraStatus = match ($goshwara->status) {
+                'closed' => 'Closed (samapt)',
+                'suspended' => 'Suspended (stagit)',
+                default => 'Pending',
+            };
             $goshwaraHtml .= '<tr>
                                     <td>
                                         <input type="checkbox" name="goshwara_id[]" value="' . $goshwara->id . '" class="form-check" checked>
@@ -84,10 +89,16 @@ class AgendaController extends Controller
                                     <td>' . $goshwara->outward_no . '</td>
                                     <td>' . $goshwara->subject . '</td>
                                     <td><a href="' . asset("storage/") . $goshwara->file . '" class="btn btn-primary btn-sm">View</a></td>
+                                    <td>' . $goshwaraStatus . '</td>
                                 </tr>';
         }
 
         foreach ($notAssignedGoshwaras as $notAssignedGoshwara) {
+            $goshwaraStatus = match ($notAssignedGoshwara->status) {
+                'closed' => 'Closed (samapt)',
+                'suspended' => 'Suspended (stagit)',
+                default => 'Pending',
+            };
             $goshwaraHtml .= '<tr>
                                     <td>
                                         <input type="checkbox" name="goshwara_id[]" value="' . $notAssignedGoshwara->id . '" class="form-check">
@@ -97,6 +108,7 @@ class AgendaController extends Controller
                                     <td>' . $notAssignedGoshwara->outward_no . '</td>
                                     <td>' . $notAssignedGoshwara->subject . '</td>
                                     <td><a href="' . asset("storage/") . $notAssignedGoshwara->file . '" class="btn btn-primary btn-sm">View</a></td>
+                                    <td>' . $goshwaraStatus . '</td>
                                 </tr>';
         }
 
