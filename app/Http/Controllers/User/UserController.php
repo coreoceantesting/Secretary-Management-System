@@ -29,7 +29,7 @@ class UserController extends Controller
     {
         $users = User::with(['department', 'roles'])->whereNot('id', Auth::user()->id)->latest()->get();
 
-        $roles = Role::whereNot('name', 'like', '%super%')->get();
+        $roles = Role::whereNot('name', 'like', '%admin%')->get();
 
         $departments = Department::select('id', 'name')->latest()->get();
 
