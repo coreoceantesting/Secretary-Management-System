@@ -27,15 +27,23 @@ class UserController extends Controller
      */
     public function index()
     {
-        $users = User::whereNot('id', Auth::user()->id)->latest()->get();
+        $users = User::with(['department', 'roles'])->whereNot('id', Auth::user()->id)->latest()->get();
 
         $roles = Role::whereNot('name', 'like', '%super%')->get();
+
+        $departments = Department::select('id', 'name')->latest()->get();
 
         $meetings = Meeting::get();
 
         $electionMeetings = ElectionMeeting::get();
 
-        return view('user.users')->with(['users' => $users, 'roles' => $roles, 'meetings' => $meetings, 'electionMeetings' => $electionMeetings]);
+        return view('user.users')->with([
+            'users' => $users,
+            'roles' => $roles,
+            'departments' => $departments,
+            'meetings' => $meetings,
+            'electionMeetings' => $electionMeetings,
+        ]);
     }
 
     /**
@@ -112,23 +120,6 @@ class UserController extends Controller
             endforeach;
             $roleHtml .= '</span>';
 
-            $departmentHtml = "";
-
-            if ($user->department_id) {
-                $isDepartment = $user->roles[0]->name == "Department" ? '0' : '1';
-                $departments = Department::where('is_home_department', $isDepartment)->select('id', 'name')->latest()->get();
-
-                $departmentHtml .= '<label class="col-form-label" for="department_id">Select Department <span class="text-danger">*</span></label>
-                <select class="form-select col-sm-12" id="department_id" name="department_id">
-                    <option value="">--Select Department--</option>';
-                foreach ($departments as $department) :
-                    $isDepartmentSelect = ($user->department_id && $user->department_id == $department->id) ? "selected" : "";
-                    $departmentHtml .= '<option value="' . $department->id . '" ' . $isDepartmentSelect . '>' . $department->name . '</option>';
-                endforeach;
-                $departmentHtml .= '</select>
-                <span class="text-danger is-invalid department_id_err"></span>';
-            }
-
             $meetingHtml = "";
             $electionMeetingHtml = "";
             if ($user->roles[0]->id == 7) {
@@ -160,7 +151,6 @@ class UserController extends Controller
                 'result' => 1,
                 'user' => $user,
                 'roleHtml' => $roleHtml,
-                'departmentHtml' => $departmentHtml,
                 'meetingHtml' => $meetingHtml,
                 'electionMeetingHtml' => $electionMeetingHtml
             ];

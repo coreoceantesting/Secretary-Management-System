@@ -23,7 +23,7 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'department_id' => 'nullable',
+            'department_id' => ['nullable', Rule::exists('departments', 'id')->whereNull('deleted_at')],
             'fname' => 'required',
             'mname' => 'required',
             'lname' => 'required',

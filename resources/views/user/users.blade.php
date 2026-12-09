@@ -95,7 +95,16 @@
                             </div>
 
 
-                            <div class="col-md-4 mt-3 d-none selectDepartment"></div>
+                            <div class="col-md-4 mt-3 selectDepartment">
+                                <label class="col-form-label" for="department_id">Select Department</label>
+                                <select class="form-select col-sm-12" id="department_id" name="department_id">
+                                    <option value="">--Select Department--</option>
+                                    @foreach ($departments as $department)
+                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="text-danger is-invalid department_id_err"></span>
+                            </div>
 
                             <div class="col-md-4 mt-3">
                                 <label class="col-form-label" for="username">Username(वापरकर्तानाव) <span class="text-danger">*</span></label>
@@ -234,7 +243,16 @@
                                 <span class="text-danger is-invalid election_meeting_id_err"></span>
                             </div>
 
-                            <div class="col-md-4 mt-3 d-none selectDepartment"></div>
+                            <div class="col-md-4 mt-3 selectDepartment">
+                                <label class="col-form-label" for="department_id">Select Department</label>
+                                <select class="form-select col-sm-12" id="department_id" name="department_id">
+                                    <option value="">--Select Department--</option>
+                                    @foreach ($departments as $department)
+                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                    @endforeach
+                                </select>
+                                <span class="text-danger is-invalid department_id_err"></span>
+                            </div>
 
                             <div class="col-md-4 mt-3">
                                 <label class="col-form-label" for="username">Username(वापरकर्तानाव) <span class="text-danger">*</span></label>
@@ -287,6 +305,7 @@
                                     <th>Email</th>
                                     <th>Mobile</th>
                                     <th>Role</th>
+                                    <th>Department</th>
                                     {{-- <th style="min-width: 100px;">Status</th> --}}
                                     <th>Username</th>
                                     <th>Gender</th>
@@ -302,6 +321,7 @@
                                         <td>{{ $user->email }}</td>
                                         <td>{{ $user->contact }}</td>
                                         <td>{{ $user->roles[0]?->name }}</td>
+                                        <td>{{ $user->department?->name }}</td>
                                         <td>{{ $user->username }}</td>
                                         <td>{{ ($user->gender) ? ['m' => 'Male', 'f' => 'Female'][$user->gender] : '' }}</td>
                                         <td>
@@ -666,18 +686,14 @@
                     $("#editForm input[name='username']").val(data.user.username);
                     $("#editForm select[name='active_status']").val(data.user.active_status);
                     $("#editForm select[name='gender']").val(data.user.gender).change();
-                    if(data.departmentHtml != ""){
-                        $("#editForm .selectMeeting").addClass('d-none');
-                        $('body').find('.selectDepartment').removeClass('d-none');
-                        $('body').find('.selectDepartment').html(data.departmentHtml)
-                    }else if(data.user.roles[0].name == "Clerk"){
+                    $("#editForm select[name='department_id']").val(data.user.department_id);
+                    if(data.user.roles[0].name == "Clerk"){
                         $("#editForm .selectMeeting").removeClass('d-none');
                         $("#editForm select[name='meeting_id[]']").html(data.meetingHtml);
                         $("#editForm select[name='election_meeting_id[]']").html(data.electionMeetingHtml);
                         $('body').find(".js-example-basic-multiple").select2();
                     }else{
                         $("#editForm .selectMeeting").addClass('d-none');
-                        $('body').find('.selectDepartment').addClass('d-none');
                     }
                 } else {
                     swal("Error!", data.error, "error");
@@ -883,49 +899,12 @@
         $('body').on('change', '.selectRole', function(){
             let role = $(this).find('option:selected').text();
 
-            if(role == "Department" || role == "Home Department"){
-                let isHomeDepartment = "";
-                if(role == "Department"){
-                    isHomeDepartment = 0;
-                }else{
-                    isHomeDepartment = 1;
-                }
-                getDepartment(isHomeDepartment);
-
-                $('body').find('.selectMeeting').addClass('d-none');
-                $('body').find('.selectDepartment').removeClass('d-none');
-            }else if(role == "Clerk"){
-                $('body').find('.selectDepartment').addClass('d-none');
-                $('body').find('.selectDepartment').html("");
+            if(role == "Clerk"){
                 $('body').find('.selectMeeting').removeClass('d-none');
             }else{
-                $('body').find('.selectDepartment').addClass('d-none');
-                $('body').find('.selectDepartment').html("");
                 $('body').find('.selectMeeting').addClass('d-none');
             }
         });
-
-        function getDepartment(isHomeDepartment){
-            var url = "{{ route('users.get-department', ':model_id') }}";
-            $.ajax({
-                url: url.replace(':model_id', isHomeDepartment),
-                type: 'GET',
-                contentType: false,
-                processData: false,
-                success: function(data) {
-                    let html = `<label class="col-form-label" for="department_id">Select Department <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12" id="department_id" name="department_id">
-                                    <option value="">--Select Department--</option>
-                                `;
-                    $.each(data, function(key, val){
-                        html += `<option value="${val.id}">${val.name}</option>`;
-                    });
-                    html += `</select>
-                                <span class="text-danger is-invalid department_id_err"></span>`;
-                    $('body').find('.selectDepartment').html(html);
-                }
-            });
-        }
     })
 </script>
 
