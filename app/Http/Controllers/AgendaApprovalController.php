@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Agenda;
+use App\Models\AssignScheduleMeetingDepartment;
+use App\Models\Goshwara;
+use App\Models\ScheduleMeeting;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -106,6 +109,8 @@ class AgendaApprovalController extends Controller
                     'is_meeting_scheduled' => 1,
                     'mayor_view_datetime' => now()
                 ]);
+
+                $this->scheduleApprovedAgenda($agenda, $user);
             }
 
             DB::commit();
@@ -113,6 +118,55 @@ class AgendaApprovalController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
+        }
+    }
+
+    private function scheduleApprovedAgenda(Agenda $agenda, $user)
+    {
+        Goshwara::whereHas('assignGoshwaraToAgenda', function ($query) use ($agenda) {
+            $query->where('agenda_id', $agenda->id);
+        })->update([
+            'is_mayor_selected' => 1,
+            'selected_datetime' => now(),
+            'selected_by' => $user->id,
+        ]);
+
+        $scheduleMeeting = ScheduleMeeting::where('agenda_id', $agenda->id)
+            ->where('is_meeting_reschedule', 0)
+            ->first();
+
+        if ($scheduleMeeting) {
+            return;
+        }
+
+        $meetingCount = ScheduleMeeting::where('meeting_id', $agenda->meeting_id)->count() + 1;
+        $meetingName = $agenda->meeting->name ?? 'Meeting';
+
+        $scheduleMeeting = ScheduleMeeting::create([
+            'agenda_id' => $agenda->id,
+            'meeting_id' => $agenda->meeting_id,
+            'place' => $agenda->place,
+            'date' => $agenda->date,
+            'time' => $agenda->time,
+            'datetime' => $agenda->date.' '.$agenda->time,
+            'unique_id' => $meetingName.' क्र. '.$meetingCount,
+            'is_meeting_reschedule' => 0,
+            'is_meeting_completed' => 0,
+        ]);
+
+        $scheduleMeeting->update(['parent_id' => $scheduleMeeting->id]);
+
+        $departmentIds = Goshwara::whereHas('assignGoshwaraToAgenda', function ($query) use ($agenda) {
+            $query->where('agenda_id', $agenda->id);
+        })->whereNotNull('department_id')
+            ->distinct()
+            ->pluck('department_id');
+
+        foreach ($departmentIds as $departmentId) {
+            AssignScheduleMeetingDepartment::create([
+                'schedule_meeting_id' => $scheduleMeeting->id,
+                'department_id' => $departmentId,
+            ]);
         }
     }
 
