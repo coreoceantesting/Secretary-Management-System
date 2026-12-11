@@ -32,6 +32,7 @@ class AgendaRequest extends FormRequest
             $rule = [
                 'agendafile' => 'nullable|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG|max:2010',
                 'subject' => 'required',
+                'previous_meeting_minutes' => 'nullable',
                 'goshwara_id' => ['required', new RequiredOne]
             ];
         }

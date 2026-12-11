@@ -38,6 +38,15 @@
                                 <span class="text-danger is-invalid subject_err"></span>
                             </div>
                             <div class="col-md-4">
+                                <label class="col-form-label" for="previous_meeting_minutes">
+                                    Previous Meeting minutes(मागील सभांचे इतिवृत्त कायम करणे)
+                                </label>
+                                <textarea class="form-control" id="previous_meeting_minutes"
+                                    name="previous_meeting_minutes"
+                                    placeholder="Previous Meeting minutes"></textarea>
+                                <span class="text-danger is-invalid previous_meeting_minutes_err"></span>
+                            </div>
+                            <div class="col-md-4">
                                 <label class="col-form-label" for="date">Meeting Date <span
                                         class="text-danger">*</span></label>
                                 <input class="form-control" id="date" name="date" type="date"
