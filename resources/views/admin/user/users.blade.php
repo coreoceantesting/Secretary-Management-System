@@ -8,7 +8,7 @@
     <div class="row" id="addContainer" style="display:none;">
         <div class="col-sm-12">
             <div class="card">
-                <form class="theme-form" name="addForm" id="addForm">
+                <form class="theme-form" name="addForm" id="addForm" enctype="multipart/form-data">
                     @csrf
                     <div class="card-header pb-0">
                         <h4>Create User</h4>
@@ -75,6 +75,15 @@
                             </div>
 
                             <div class="col-md-4 mt-3">
+                                <label class="col-form-label" for="digital_signature">
+                                    Digital Signature (Optional)
+                                </label>
+                                <input class="form-control" id="digital_signature" name="digital_signature"
+                                    type="file" accept="image/png,image/jpeg">
+                                <span class="text-danger is-invalid digital_signature_err"></span>
+                            </div>
+
+                            <div class="col-md-4 mt-3">
                                 <label class="col-form-label" for="username">Username <span class="text-danger">*</span></label>
                                 <input class="form-control" id="username" name="username" type="text" placeholder="Enter Username">
                                 <span class="text-danger is-invalid username_err"></span>
@@ -107,7 +116,8 @@
     {{-- Edit Form --}}
     <div class="row" id="editContainer" style="display:none;">
         <div class="col">
-            <form class="form-horizontal form-bordered" method="post" id="editForm">
+            <form class="form-horizontal form-bordered" method="post" id="editForm"
+                enctype="multipart/form-data">
                 @csrf
                 <section class="card">
                     <header class="card-header">
@@ -174,6 +184,18 @@
                                     @endforeach
                                 </select>
                                 <span class="text-danger is-invalid role_err"></span>
+                            </div>
+
+                            <div class="col-md-4 mt-3">
+                                <label class="col-form-label" for="edit_digital_signature">
+                                    Digital Signature (Optional)
+                                </label>
+                                <input class="form-control" id="edit_digital_signature" name="digital_signature"
+                                    type="file" accept="image/png,image/jpeg">
+                                <a id="editDigitalSignaturePreview" target="_blank" class="d-none">
+                                    View current signature
+                                </a>
+                                <span class="text-danger is-invalid digital_signature_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
@@ -513,6 +535,13 @@
                     $("#editForm input[name='contact']").val(data.user.contact);
                     $("#editForm input[name='username']").val(data.user.username);
                     $("#editForm select[name='gender']").val(data.user.gender);
+                    if (data.user.digital_signature) {
+                        $("#editDigitalSignaturePreview")
+                            .attr('href', "{{ asset('storage') }}/" + data.user.digital_signature)
+                            .removeClass('d-none');
+                    } else {
+                        $("#editDigitalSignaturePreview").addClass('d-none').removeAttr('href');
+                    }
                 } else {
                     swal("Error!", data.error, "error");
                 }

@@ -33,7 +33,8 @@ class UpdateUserRequest extends FormRequest
             'dob' => 'required',
             'role' => 'required',
             'username' => 'required',
-            'meeting_id' => 'nullable'
+            'meeting_id' => 'nullable',
+            'digital_signature' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ];
     }
 }

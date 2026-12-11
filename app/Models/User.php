@@ -31,7 +31,8 @@ class User extends Authenticatable
         'email',
         'username',
         'password',
-        'active_status'
+        'active_status',
+        'digital_signature'
     ];
 
     /**

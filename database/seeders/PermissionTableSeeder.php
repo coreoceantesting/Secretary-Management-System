@@ -609,6 +609,11 @@ class PermissionTableSeeder extends Seeder
                 'id' => 129,
                 'name' => 'agenda-approval.pending',
                 'group' => 'agenda',
+              ],
+              [
+                  'id' => 130,
+                  'name' => 'agenda.list',
+                  'group' => 'agenda',
             ]
 
 

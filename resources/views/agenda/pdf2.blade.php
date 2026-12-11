@@ -106,33 +106,40 @@
         (मा. महापौर महोदय यांच्या मंजुरीने व आदेशानुसार)
     </div>
 
-    <div class="mt-20" style="text-align: right;">
+    @if($agenda->is_secretary_approved && isset($secretaryUser))
         @php
-            $signature = \App\Models\Signature::getActive();
             $imageData = null;
-            if($signature && $signature->image) {
-                $fullPath = storage_path('app/public/'.$signature->image);
-                if(file_exists($fullPath)) {
+            if ($secretaryUser->digital_signature) {
+                $fullPath = storage_path('app/public/'.$secretaryUser->digital_signature);
+                if (file_exists($fullPath)) {
                     $imageContent = file_get_contents($fullPath);
                     $imageType = pathinfo($fullPath, PATHINFO_EXTENSION);
                     $imageData = 'data:image/' . $imageType . ';base64,' . base64_encode($imageContent);
                 }
             }
+            $secretaryName = trim(implode(' ', array_filter([
+                $secretaryUser->fname,
+                $secretaryUser->mname,
+                $secretaryUser->lname,
+            ])));
         @endphp
-        <div style="display: inline-block; text-align: center;">
-            @if($imageData)
-                <img src="{{ $imageData }}" alt="Signature" style="height: 60px;"><br>
-            @endif
-            <span class="bold">{{ $signature->name ?? 'मिलिंद कानडे' }}</span><br>
-            {{ $signature->role ?? 'महापालिका सचिव' }}<br>
-            पनवेल महानगरपालिका
+        <div class="mt-20" style="text-align: right;">
+            <div style="display: inline-block; text-align: center;">
+                @if($imageData)
+                    <img src="{{ $imageData }}" alt="Secretary signature" style="height: 60px;"><br>
+                @endif
+                <span class="bold">{{ $secretaryName }}</span><br>
+                महापालिका सचिव<br>
+                पनवेल महानगरपालिका
+            </div>
+            <div class="mt-20" style="text-align: right;">
+                महापालिका भवन, पनवेल<br>
+                दिनांक : {{ date('d/m/Y', strtotime($agenda->date)) }}
+            </div>
         </div>
-    </div>
+    @endif
 
     <div class="mt-30">
-        महापालिका भवन, पनवेल<br>
-        दिनांक : {{ date('d/m/Y', strtotime($agenda->date)) }}<br><br>
-
         सोबत : विषयांचे गोषवारे.
     </div>
 

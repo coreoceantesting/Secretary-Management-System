@@ -35,6 +35,7 @@ class StoreUserRequest extends FormRequest
             'username' => 'required|unique:users,username',
             'password' => 'required|min:8',
             'confirm_password' => 'required|same:password',
+            'digital_signature' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ];
     }
 }

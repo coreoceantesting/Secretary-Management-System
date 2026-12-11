@@ -7,11 +7,16 @@ use App\Models\Agenda;
 use App\Models\AssignScheduleMeetingDepartment;
 use App\Models\Goshwara;
 use App\Models\ScheduleMeeting;
+use App\Repository\AgendaRepository;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class AgendaApprovalController extends Controller
 {
+    public function __construct(private AgendaRepository $agendaRepository)
+    {
+    }
+
     public function pendingAgendas()
     {
         $user = Auth::user();
@@ -100,6 +105,7 @@ class AgendaApprovalController extends Controller
                     'is_secretary_approved' => 1,
                     'secretary_approved_datetime' => now()
                 ]);
+                $this->agendaRepository->generateAgendaPdf($agenda, $user);
             } elseif ($user->hasRole('Mayor')) {
                 if ($agenda->is_mayor_finalised) {
                     return response()->json(['error' => 'Already approved by Mayor']);

@@ -1,6 +1,6 @@
 <x-admin.layout>
-    <x-slot name="title">Users(वापरकर्ते)</x-slot>
-    <x-slot name="heading">Users(वापरकर्ते)</x-slot>
+    <x-slot name="title">Users</x-slot>
+    <x-slot name="heading">Users</x-slot>
     {{-- <x-slot name="subheading">Test</x-slot> --}}
 
 
@@ -8,10 +8,10 @@
     <div class="row" id="addContainer" style="display:none;">
         <div class="col-sm-12">
             <div class="card">
-                <form class="theme-form" name="addForm" id="addForm">
+                <form class="theme-form" name="addForm" id="addForm" enctype="multipart/form-data">
                     @csrf
                     <div class="card-header pb-0">
-                        <h4>Create User(वापरकर्ता तयार करा)</h4>
+                        <h4>Create User</h4>
                     </div>
                     <div class="card-body pt-0">
 
@@ -19,36 +19,36 @@
                         <div class="mb-3 row">
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="fname">First Name(पहिले नाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="fname">First Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="fname" name="fname" type="text" placeholder="Enter User First Name">
                                 <span class="text-danger is-invalid fname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="mname">Middle Name(मधले नाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="mname">Middle Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="mname" name="mname" type="text" placeholder="Enter User Middle Name">
                                 <span class="text-danger is-invalid mname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="lname">Last Name(आडनाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="lname">Last Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="lname" name="lname" type="text" placeholder="Enter User Last Name">
                                 <span class="text-danger is-invalid lname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="mobile">User Mobile(वापरकर्ता मोबाइल) <span class="text-danger">*</span></label>
-                                <input class="form-control" id="contact" name="contact" type="text" maxlength="10" onkeypress="return (event.charCode !=8 && event.charCode ==0 || (event.charCode >= 48 && event.charCode <= 57))"
-                                    placeholder="Enter User Mobile">
+                                <label class="col-form-label" for="mobile">User Mobile <span class="text-danger">*</span></label>
+                                <input class="form-control" id="contact" name="contact" type="number" min="0" onkeypress="return (event.charCode !=8 && event.charCode ==0 || (event.charCode >= 48 && event.charCode <= 57))"
+                                    placeholder="Enter User Mobile" maxlength="10">
                                 <span class="text-danger is-invalid contact_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="email">User Email(वापरकर्ता ईमेल) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="email">User Email <span class="text-danger">*</span></label>
                                 <input class="form-control" id="email" name="email" type="email" placeholder="Enter User Email">
                                 <span class="text-danger is-invalid email_err"></span>
                             </div>
 
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="gender">Select Gender(लिंग निवडा) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="gender">Select Gender <span class="text-danger">*</span></label>
                                 <select class="form-select col-sm-12" id="gender" name="gender">
                                     <option value="">--Select Gender--</option>
                                     <option value="m">Male</option>
@@ -58,14 +58,14 @@
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="dob">Date Of Birth(जन्मतारीख) <span class="text-danger">*</span></label>
-                                <input class="form-control" id="dob" name="dob" max="{{ date('Y-m-d') }}" type="date">
+                                <label class="col-form-label" for="dob">Date Of Birth <span class="text-danger">*</span></label>
+                                <input class="form-control" id="dob" name="dob" type="date" max="{{ date('Y-m-d') }}">
                                 <span class="text-danger is-invalid dob_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="role">Select User Type / Role(वापरकर्ता प्रकार / भूमिका निवडा) <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12 selectRole" id="role" name="role">
+                                <label class="col-form-label" for="role">Select User Type / Role <span class="text-danger">*</span></label>
+                                <select class="js-example-basic-single col-sm-12" id="role" name="role">
                                     <option value="">--Select Role--</option>
                                     @foreach ($roles as $role)
                                         <option value="{{ $role->id }}">{{ $role->name }}</option>
@@ -74,69 +74,31 @@
                                 <span class="text-danger is-invalid role_err"></span>
                             </div>
 
-                            <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="meeting_id">Select Meeting Committe</label>
-                                <select class="js-example-basic-multiple form-select select2-hidden-accessible" multiple id="meeting_id1" name="meeting_id[]">
-                                    @foreach($meetings as $meeting)
-                                    <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid meeting_id_err"></span>
-                            </div>
-
-                            <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="election_meeting_id">Select Election Meeting</label>
-                                <select class="js-example-basic-multiple col-sm-12" multiple id="election_meeting_id1" name="election_meeting_id[]">
-                                    @foreach($electionMeetings as $electionMeeting)
-                                    <option value="{{ $electionMeeting->id }}">{{ $electionMeeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid election_meeting_id_err"></span>
-                            </div>
-
-
-                            <div class="col-md-4 mt-3 selectDepartment">
-                                <label class="col-form-label" for="department_id">Select Department</label>
-                                <select class="form-select col-sm-12" id="department_id" name="department_id">
-                                    <option value="">--Select Department--</option>
-                                    @foreach ($departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid department_id_err"></span>
+                            <div class="col-md-4 mt-3">
+                                <label class="col-form-label" for="digital_signature">
+                                    Digital Signature (Optional)
+                                </label>
+                                <input class="form-control" id="digital_signature" name="digital_signature"
+                                    type="file" accept="image/png,image/jpeg">
+                                <span class="text-danger is-invalid digital_signature_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="username">Username(वापरकर्तानाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="username">Username <span class="text-danger">*</span></label>
                                 <input class="form-control" id="username" name="username" type="text" placeholder="Enter Username">
                                 <span class="text-danger is-invalid username_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="password">Password(पासवर्ड) <span class="text-danger">*</span></label>
-                                <div class="position-relative auth-pass-inputgroup mb-3">
-                                    <input class="form-control pe-5 password-input" id="password" name="password" type="password" placeholder="********">
-                                    <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon" type="button" id="password-addon"><i class="ri-eye-fill align-middle"></i></button>
-                                </div>
+                                <label class="col-form-label" for="password">Password <span class="text-danger">*</span></label>
+                                <input class="form-control" id="password" name="password" type="password" placeholder="********">
                                 <span class="text-danger is-invalid password_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="confirm_password">Confirm Password(पासवर्डची पुष्टी करा) <span class="text-danger">*</span></label>
-                                <div class="position-relative auth-pass-inputgroup mb-3">
-                                    <input class="form-control pe-5 password-input" id="confirm_password" name="confirm_password" type="password" placeholder="********">
-                                    <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon" type="button" id="password-addon"><i class="ri-eye-fill align-middle"></i></button>
-                                    <span class="text-danger is-invalid confirm_password_err"></span>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="active_status">Select Status <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12" id="active_status" name="active_status">
-                                    <option value="1">Active</option>
-                                    <option value="0">Inactive</option>
-                                </select>
-                                <span class="text-danger is-invalid active_status_err"></span>
+                                <label class="col-form-label" for="confirm_password">Confirm Password <span class="text-danger">*</span></label>
+                                <input class="form-control" id="confirm_password" name="confirm_password" type="password" placeholder="********">
+                                <span class="text-danger is-invalid confirm_password_err"></span>
                             </div>
                         </div>
 
@@ -154,11 +116,12 @@
     {{-- Edit Form --}}
     <div class="row" id="editContainer" style="display:none;">
         <div class="col">
-            <form class="form-horizontal form-bordered" method="post" id="editForm">
+            <form class="form-horizontal form-bordered" method="post" id="editForm"
+                enctype="multipart/form-data">
                 @csrf
                 <section class="card">
                     <header class="card-header">
-                        <h4 class="card-title">Edit User(वापरकर्ता संपादित करा)</h4>
+                        <h4 class="card-title">Edit User</h4>
                     </header>
 
                     <div class="card-body py-2">
@@ -168,36 +131,36 @@
                         <div class="mb-3 row">
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="fname">First Name(पहिले नाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="fname">First Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="fname" name="fname" type="text" placeholder="Enter User First Name">
                                 <span class="text-danger is-invalid fname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="mname">Middle Name(मधले नाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="mname">Middle Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="mname" name="mname" type="text" placeholder="Enter User Middle Name">
                                 <span class="text-danger is-invalid mname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="lname">Last Name(आडनाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="lname">Last Name <span class="text-danger">*</span></label>
                                 <input class="form-control" id="lname" name="lname" type="text" placeholder="Enter User Last Name">
                                 <span class="text-danger is-invalid lname_err"></span>
                             </div>
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="mobile">User Mobile(वापरकर्ता मोबाइल) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="mobile">User Mobile <span class="text-danger">*</span></label>
                                 <input class="form-control" id="contact" name="contact" type="number" min="0" onkeypress="return (event.charCode !=8 && event.charCode ==0 || (event.charCode >= 48 && event.charCode <= 57))"
-                                    placeholder="Enter User Mobile">
+                                    placeholder="Enter User Mobile" maxlength="10">
                                 <span class="text-danger is-invalid contact_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="email">User Email(वापरकर्ता ईमेल) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="email">User Email <span class="text-danger">*</span></label>
                                 <input class="form-control" id="email" name="email" type="email" placeholder="Enter User Email">
                                 <span class="text-danger is-invalid email_err"></span>
                             </div>
 
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="gender">Select Gender(लिंग निवडा) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="gender">Select Gender <span class="text-danger">*</span></label>
                                 <select class="form-select col-sm-12" id="gender" name="gender">
                                     <option value="">--Select Gender--</option>
                                     <option value="m">Male</option>
@@ -207,14 +170,14 @@
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="dob">Date Of Birth(जन्मतारीख) <span class="text-danger">*</span></label>
-                                <input class="form-control" id="dob" name="dob" max="{{ date('Y-m-d') }}" type="date">
+                                <label class="col-form-label" for="dob">Date Of Birth <span class="text-danger">*</span></label>
+                                <input class="form-control" id="dob" name="dob" type="date" max="{{ date('Y-m-d') }}">
                                 <span class="text-danger is-invalid dob_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="role">Select User Type / Role(वापरकर्ता प्रकार / भूमिका निवडा) <span class="text-danger">*</span></label>
-                                <select class="js-example-basic-single col-sm-12 selectRole" id="role" name="role">
+                                <label class="col-form-label" for="role">Select User Type / Role <span class="text-danger">*</span></label>
+                                <select class="js-example-basic-single col-sm-12" id="role" name="role">
                                     <option value="">--Select Role--</option>
                                     @foreach ($roles as $role)
                                         <option value="{{ $role->id }}">{{ $role->name }}</option>
@@ -223,50 +186,22 @@
                                 <span class="text-danger is-invalid role_err"></span>
                             </div>
 
-                            <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="meeting_id">Select Meeting Committe</label>
-                                <select class="js-example-basic-multiple col-sm-12" multiple id="meeting_id" name="meeting_id[]">
-                                    @foreach($meetings as $meeting)
-                                    <option value="{{ $meeting->id }}">{{ $meeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid meeting_id_err"></span>
-                            </div>
-
-                            <div class="col-md-4 mt-3 d-none selectMeeting">
-                                <label class="col-form-label" for="election_meeting_id">Select Election Meeting</label>
-                                <select class="js-example-basic-multiple" multiple id="election_meeting_id" name="election_meeting_id[]">
-                                    @foreach($electionMeetings as $electionMeeting)
-                                    <option value="{{ $electionMeeting->id }}">{{ $electionMeeting->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid election_meeting_id_err"></span>
-                            </div>
-
-                            <div class="col-md-4 mt-3 selectDepartment">
-                                <label class="col-form-label" for="department_id">Select Department</label>
-                                <select class="form-select col-sm-12" id="department_id" name="department_id">
-                                    <option value="">--Select Department--</option>
-                                    @foreach ($departments as $department)
-                                        <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                                <span class="text-danger is-invalid department_id_err"></span>
+                            <div class="col-md-4 mt-3">
+                                <label class="col-form-label" for="edit_digital_signature">
+                                    Digital Signature (Optional)
+                                </label>
+                                <input class="form-control" id="edit_digital_signature" name="digital_signature"
+                                    type="file" accept="image/png,image/jpeg">
+                                <a id="editDigitalSignaturePreview" target="_blank" class="d-none">
+                                    View current signature
+                                </a>
+                                <span class="text-danger is-invalid digital_signature_err"></span>
                             </div>
 
                             <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="username">Username(वापरकर्तानाव) <span class="text-danger">*</span></label>
+                                <label class="col-form-label" for="username">Username <span class="text-danger">*</span></label>
                                 <input class="form-control" id="username" name="username" type="text" placeholder="Enter Username">
                                 <span class="text-danger is-invalid username_err"></span>
-                            </div>
-
-                            <div class="col-md-4 mt-3">
-                                <label class="col-form-label" for="active_status">Select Status <span class="text-danger">*</span></label>
-                                <select class="form-select col-sm-12" id="active_status" name="active_status">
-                                    <option value="1">Active</option>
-                                    <option value="0">Inactive</option>
-                                </select>
-                                <span class="text-danger is-invalid active_status_err"></span>
                             </div>
 
                         </div>
@@ -304,12 +239,9 @@
                                     <th>Full Name</th>
                                     <th>Email</th>
                                     <th>Mobile</th>
-                                    <th>Role</th>
-                                    <th>Department</th>
                                     {{-- <th style="min-width: 100px;">Status</th> --}}
                                     <th>Username</th>
                                     <th>Gender</th>
-                                    <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
@@ -320,17 +252,8 @@
                                         <td>{{ $user->fname. " ". $user->mname. " ". $user->lname }}</td>
                                         <td>{{ $user->email }}</td>
                                         <td>{{ $user->contact }}</td>
-                                        <td>{{ $user->roles[0]?->name }}</td>
-                                        <td>{{ $user->department?->name }}</td>
                                         <td>{{ $user->username }}</td>
                                         <td>{{ ($user->gender) ? ['m' => 'Male', 'f' => 'Female'][$user->gender] : '' }}</td>
-                                        <td>
-                                            @if($user->active_status)
-                                            <span class="badge bg-success">Active</span>
-                                            @else
-                                            <span class="badge bg-danger">Inctive</span>
-                                            @endif
-                                        </td>
                                         <td>
                                             <button class="edit-element btn text-primary px-2 py-1" title="Edit User" data-id="{{ $user->id }}"><i data-feather="edit"></i></button>
                                             <button class="btn text-primary change-password px-2 py-1" title="Change Password" data-id="{{ $user->id }}"><i data-feather="lock"></i></button>
@@ -354,7 +277,7 @@
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Change Password(पासवर्ड बदला)</h5>
+                        <h5 class="modal-title">Change Password</h5>
                         <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -363,10 +286,9 @@
 
                         <div class="col-8 mx-auto my-2">
                             <div class="form-group">
-                                <label>Password(पासवर्ड)</label>
-                                <div class="input-group position-relative auth-pass-inputgroup"><span class="input-group-text"><i class="fas fa-unlock-keyhole"></i></span>
-                                    <input class="form-control pe-5 password-input" type="password" id="new_password" name="new_password">
-                                    <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon" type="button" id="password-addon"><i class="ri-eye-fill align-middle"></i></button>
+                                <label>Password</label>
+                                <div class="input-group"><span class="input-group-text"><i class="fas fa-unlock-keyhole"></i></span>
+                                    <input class="form-control" type="password" id="new_password" name="new_password">
                                     {{-- <div class="show-hide"><span class="show"></span></div> --}}
                                 </div>
                                 <span class="text-danger is-invalid password_err"></span>
@@ -375,10 +297,9 @@
 
                         <div class="col-8 mx-auto my-2">
                             <div class="form-group">
-                                <label>Confirm Password(पासवर्डची पुष्टी करा)</label>
-                                <div class="input-group position-relative auth-pass-inputgroup"><span class="input-group-text"><i class="fas fa-unlock-keyhole"></i></span>
-                                    <input class="form-control pe-5 password-input" type="password" id="confirmed_password" name="confirmed_password">
-                                    <button class="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted password-addon" type="button" id="password-addon"><i class="ri-eye-fill align-middle"></i></button>
+                                <label>Confirm Password</label>
+                                <div class="input-group"><span class="input-group-text"><i class="fas fa-unlock-keyhole"></i></span>
+                                    <input class="form-control" type="password" id="confirmed_password" name="confirmed_password">
                                     {{-- <div class="show-hide"><span class="show"></span></div> --}}
                                 </div>
                                 <span class="text-danger is-invalid confirmed_password_err"></span>
@@ -403,7 +324,7 @@
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Assign Role(भूमिका नियुक्त करा)</h5>
+                        <h5 class="modal-title">Assign Role</h5>
                         <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
@@ -411,14 +332,14 @@
                         <input type="hidden" id="role_user_id" name="role_user_id" value="">
 
                         <div class="mb-3 row">
-                            <label class="col-sm-3 col-form-label" for="name">User Name(वापरकर्ता नाव) : </label>
+                            <label class="col-sm-3 col-form-label" for="name">User Name : </label>
                             <div class="col-sm-9">
                                 <h6 id="role_user_name" class="pt-2"></h6>
                             </div>
                         </div>
 
                         <div class="mb-3 row">
-                            <label class="col-sm-3 col-form-label" for="name">Role(भूमिका) : </label>
+                            <label class="col-sm-3 col-form-label" for="name">Role : </label>
                             <div class="col-sm-9" style="max-height: 60px">
                                 <select class="js-example-basic-single" id="edit_role" name="edit_role">
                                     <option value="">--Select Role--</option>
@@ -453,11 +374,6 @@
             data: {
                 '_token': "{{ csrf_token() }}"
             },
-            beforeSend: function()
-            {
-                $('#preloader').css('opacity', '0.5');
-                $('#preloader').css('visibility', 'visible');
-            },
             success: function(data, textStatus, jqXHR) {
                 if (!data.error && !data.error2) {
                     swal("Success!", data.success, "success");
@@ -471,12 +387,6 @@
             },
             error: function(error, jqXHR, textStatus, errorThrown) {
                 swal("Error!", "Something went wrong", "error");
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
-            complete: function() {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
             },
         });
     });
@@ -486,27 +396,7 @@
 {{-- Add --}}
 <script>
     $("#addForm").submit(function(e) {
-        let clerkRole = $(this).find('.selectRole').find(":selected").text();
-        
-        if(clerkRole == "Clerk"){
-            let meetingSelected = $('#meeting_id1').val().length > 0; // Check if any meeting is selected
-            let electionMeetingSelected = $('#election_meeting_id1').val().length > 0; // Check if any election meeting is selected
-
-            if (!meetingSelected && !electionMeetingSelected) {
-                // Neither field is selected, show error
-                $('.meeting_id_err').text('Please select at least one meeting or election meeting.');
-                $('.election_meeting_id_err').text('Please select at least one meeting or election meeting.');
-                e.preventDefault(); // Prevent form submission if validation fails
-                return;
-            } else {
-                // Clear error if one is selected
-                $('.meeting_id_err').text('');
-                $('.election_meeting_id_err').text('');
-            }
-        }
-
-        e.preventDefault(); // Prevent form submission
-
+        e.preventDefault();
         $("#addSubmit").prop('disabled', true);
 
         var formdata = new FormData(this);
@@ -516,11 +406,6 @@
             data: formdata,
             contentType: false,
             processData: false,
-            beforeSend: function()
-            {
-                $('#preloader').css('opacity', '0.5');
-                $('#preloader').css('visibility', 'visible');
-            },
             success: function(data) {
                 $("#addSubmit").prop('disabled', false);
                 if (!data.error)
@@ -536,24 +421,12 @@
                     $("#addSubmit").prop('disabled', false);
                     resetErrors();
                     printErrMsg(responseObject.responseJSON.errors);
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
                 },
                 500: function(responseObject, textStatus, errorThrown) {
                     $("#addSubmit").prop('disabled', false);
                     swal("Error occured!", "Something went wrong please try again", "error");
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
                 }
-            },
-            error: function(xhr) {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
-            complete: function() {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
+            }
         });
 
     });
@@ -587,11 +460,6 @@
             data: formdata,
             contentType: false,
             processData: false,
-            beforeSend: function()
-            {
-                $('#preloader').css('opacity', '0.5');
-                $('#preloader').css('visibility', 'visible');
-            },
             success: function(data) {
                 $("#changePasswordSubmit").prop('disabled', false);
                 if (!data.error)
@@ -599,7 +467,6 @@
                     .then((action) => {
                         $("#change-password-modal").modal('hide');
                         $("#changePasswordSubmit").prop('disabled', false);
-                        window.location.href = '{{ route('users.index') }}';
                     });
                 else
                     swal("Error!", data.error, "error");
@@ -609,24 +476,12 @@
                     $("#changePasswordSubmit").prop('disabled', false);
                     resetErrors();
                     printErrMsg(responseObject.responseJSON.errors);
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
                 },
                 500: function(responseObject, textStatus, errorThrown) {
                     $("#changePasswordSubmit").prop('disabled', false);
                     swal("Error occured!", "Something went wrong please try again", "error");
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
                 }
-            },
-            error: function(xhr) {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
-            complete: function() {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
+            }
         });
 
         function resetErrors() {
@@ -665,11 +520,6 @@
             data: {
                 '_token': "{{ csrf_token() }}"
             },
-            beforeSend: function()
-            {
-                $('#preloader').css('opacity', '0.5');
-                $('#preloader').css('visibility', 'visible');
-            },
             success: function(data, textStatus, jqXHR) {
                 editFormBehaviour();
 
@@ -684,16 +534,13 @@
                     $("#editForm input[name='email']").val(data.user.email);
                     $("#editForm input[name='contact']").val(data.user.contact);
                     $("#editForm input[name='username']").val(data.user.username);
-                    $("#editForm select[name='active_status']").val(data.user.active_status);
-                    $("#editForm select[name='gender']").val(data.user.gender).change();
-                    $("#editForm select[name='department_id']").val(data.user.department_id);
-                    if(data.user.roles[0].name == "Clerk"){
-                        $("#editForm .selectMeeting").removeClass('d-none');
-                        $("#editForm select[name='meeting_id[]']").html(data.meetingHtml);
-                        $("#editForm select[name='election_meeting_id[]']").html(data.electionMeetingHtml);
-                        $('body').find(".js-example-basic-multiple").select2();
-                    }else{
-                        $("#editForm .selectMeeting").addClass('d-none');
+                    $("#editForm select[name='gender']").val(data.user.gender);
+                    if (data.user.digital_signature) {
+                        $("#editDigitalSignaturePreview")
+                            .attr('href', "{{ asset('storage') }}/" + data.user.digital_signature)
+                            .removeClass('d-none');
+                    } else {
+                        $("#editDigitalSignaturePreview").addClass('d-none').removeAttr('href');
                     }
                 } else {
                     swal("Error!", data.error, "error");
@@ -701,16 +548,6 @@
             },
             error: function(error, jqXHR, textStatus, errorThrown) {
                 swal("Error!", "Some thing went wrong", "error");
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
-            error: function(xhr) {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
-            },
-            complete: function() {
-                $('#preloader').css('opacity', '0');
-                $('#preloader').css('visibility', 'hidden');
             },
         });
     });
@@ -721,26 +558,6 @@
 <script>
     $(document).ready(function() {
         $("#editForm").submit(function(e) {
-            let clerkRole = $(this).find('.selectRole').find(":selected").text();
-        
-            if(clerkRole == "Clerk"){
-                let meetingSelected = $('#meeting_id').val().length > 0; // Check if any meeting is selected
-                let electionMeetingSelected = $('#election_meeting_id').val().length > 0; // Check if any election meeting is selected
-
-                if (!meetingSelected && !electionMeetingSelected) {
-                    // Neither field is selected, show error
-                    $('.meeting_id_err').text('Please select at least one meeting or election meeting.');
-                    $('.election_meeting_id_err').text('Please select at least one meeting or election meeting.');
-                    e.preventDefault(); // Prevent form submission if validation fails
-                    return;
-                } else {
-                    // Clear error if one is selected
-                    $('.meeting_id_err').text('');
-                    $('.election_meeting_id_err').text('');
-                }
-            }
-
-
             e.preventDefault();
             $("#editSubmit").prop('disabled', true);
             var formdata = new FormData(this);
@@ -754,11 +571,6 @@
                 data: formdata,
                 contentType: false,
                 processData: false,
-                beforeSend: function()
-                {
-                    $('#preloader').css('opacity', '0.5');
-                    $('#preloader').css('visibility', 'visible');
-                },
                 success: function(data) {
                     $("#editSubmit").prop('disabled', false);
                     if (!data.error)
@@ -774,24 +586,12 @@
                         $("#editSubmit").prop('disabled', false);
                         resetErrors();
                         printErrMsg(responseObject.responseJSON.errors);
-                        $('#preloader').css('opacity', '0');
-                        $('#preloader').css('visibility', 'hidden');
                     },
                     500: function(responseObject, textStatus, errorThrown) {
                         $("#editSubmit").prop('disabled', false);
                         swal("Error occured!", "Something went wrong please try again", "error");
-                        $('#preloader').css('opacity', '0');
-                        $('#preloader').css('visibility', 'hidden');
                     }
-                },
-                error: function(xhr) {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
-                complete: function() {
-                    $('#preloader').css('opacity', '0');
-                    $('#preloader').css('visibility', 'hidden');
-                },
+                }
             });
 
         });
@@ -818,7 +618,7 @@
                 if (!data.error) {
                     $("#editForm input[name='edit_model_id']").val(data.user.id);
                     $("#edit_role").html(data.roleHtml);
-                    $("#role_user_name").text(data.user.fname+' '+data.user.mname+' '+data.user.lname);
+                    $("#role_user_name").text(data.user.name);
                 } else {
                     swal("Error!", data.error, "error");
                 }
@@ -855,7 +655,6 @@
                     swal("Successful!", data.success, "success")
                     .then((action) => {
                         $("#assign-role-modal").modal('hide');
-                        window.location.href = '{{ route('users.index') }}';
                     });
                 else
                     swal("Error!", data.error, "error");
@@ -893,19 +692,3 @@
 
     });
 </script>
-
-<script>
-    $(document).ready(function(){
-        $('body').on('change', '.selectRole', function(){
-            let role = $(this).find('option:selected').text();
-
-            if(role == "Clerk"){
-                $('body').find('.selectMeeting').removeClass('d-none');
-            }else{
-                $('body').find('.selectMeeting').addClass('d-none');
-            }
-        });
-    })
-</script>
-
-<script src="{{ asset('admin/js/pages/password-addon.init.js') }}"></script>

@@ -12,6 +12,8 @@ use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use App\Models\Meeting;
 use App\Models\ElectionMeeting;
@@ -64,7 +66,14 @@ class UserController extends Controller
             $input = $request->validated();
             $input['password'] = Hash::make($input['password']);
             $input['dob'] = date('Y-m-d', strtotime($input['dob']));
-            $input['active_status'] = $request->active_status;
+            $input['active_status'] = $request->has('active_status')
+                ? $request->active_status
+                : 1;
+            if ($request->hasFile('digital_signature')) {
+                $input['digital_signature'] = $request->file('digital_signature')->store('user-signatures', 'public');
+            } else {
+                unset($input['digital_signature']);
+            }
             $user = User::create(Arr::only($input, Auth::user()->getFillable()));
             DB::table('model_has_roles')->insert(['role_id' => $input['role'], 'model_type' => 'App\Models\User', 'model_id' => $user->id]);
 
@@ -90,6 +99,7 @@ class UserController extends Controller
             DB::commit();
             return response()->json(['success' => 'User created successfully!']);
         } catch (\Exception $e) {
+            dd($e->getMessage());
             return $this->respondWithAjax($e, 'creating', 'User');
         }
     }
@@ -112,17 +122,15 @@ class UserController extends Controller
 
         if ($user) {
 
-            $roleHtml = '<span>
-                <option value="">--Select Role --</option>';
+            $roleHtml = '<option value="">--Select Role --</option>';
             foreach ($roles as $role) :
-                $is_select = $role->id == $user->roles[0]->id ? "selected" : "";
-                $roleHtml .= '<option value="' . $role->id . '" ' . $is_select . '>' . $role->name . '</option>';
+                $is_select = $user->roles->isNotEmpty() && $role->id == $user->roles[0]->id ? "selected" : "";
+                $roleHtml .= '<option value="' . $role->id . '" data-role="' . e($role->name) . '" ' . $is_select . '>' . $role->name . '</option>';
             endforeach;
-            $roleHtml .= '</span>';
 
             $meetingHtml = "";
             $electionMeetingHtml = "";
-            if ($user->roles[0]->id == 7) {
+            if ($user->roles->isNotEmpty() && $user->roles[0]->id == 7) {
                 $userMeetings = UserMeeting::where('user_id', $user->id)->pluck('meeting_id')->toArray();
                 $meetings = Meeting::select('id', 'name')->get();
 
@@ -168,7 +176,17 @@ class UserController extends Controller
         try {
             DB::beginTransaction();
             $input = $request->validated();
-            $input['active_status'] = $request->active_status;
+            $input['active_status'] = $request->has('active_status')
+                ? $request->active_status
+                : 1;
+            if ($request->hasFile('digital_signature')) {
+                if ($user->digital_signature) {
+                    Storage::disk('public')->delete($user->digital_signature);
+                }
+                $input['digital_signature'] = $request->file('digital_signature')->store('user-signatures', 'public');
+            } else {
+                unset($input['digital_signature']);
+            }
             $user->update(Arr::only($input, Auth::user()->getFillable()));
             $user->roles()->detach();
             DB::table('model_has_roles')->insert(['role_id' => $input['role'], 'model_type' => 'App\Models\User', 'model_id' => $user->id]);
@@ -198,6 +216,7 @@ class UserController extends Controller
 
             return response()->json(['success' => 'User updated successfully!']);
         } catch (\Exception $e) {
+            DB::rollBack();
             return $this->respondWithAjax($e, 'updating', 'User');
         }
     }
@@ -297,5 +316,18 @@ class UserController extends Controller
         if ($request->ajax()) {
             return Department::where('is_home_department', $id)->select('id', 'name')->latest()->get();
         }
+    }
+
+    private function respondWithAjax(\Exception $e, string $action, string $module)
+    {
+        Log::info('Error while '.$action.' '.$module.' : '.$e);
+
+        if (app()->environment('local')) {
+            return response()->json(['error2' => $e->getMessage()]);
+        }
+
+        return response()->json([
+            'error2' => 'Something went wrong while '.$action.' '.$module
+        ]);
     }
 }

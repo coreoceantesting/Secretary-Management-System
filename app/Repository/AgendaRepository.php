@@ -7,6 +7,7 @@ use App\Models\AssignGoshwaraToAgenda;
 use App\Models\Goshwara;
 use App\Models\Meeting;
 use App\Models\ScheduleMeeting;
+use App\Models\User;
 use App\Models\UserMeeting;
 use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,59 @@ use Jurosh\PDFMerge\PDFMerger;
 
 class AgendaRepository
 {
+    public function generateAgendaPdf(Agenda $agenda, ?User $secretaryUser = null)
+    {
+        if ($agenda->is_secretary_approved && ! $secretaryUser) {
+            $secretaryUser = User::role('Secretary')->first();
+        }
+
+        $agenda->load('meeting');
+        $goshwaras = AssignGoshwaraToAgenda::with(['goshwara'])
+            ->where('agenda_id', $agenda->id)
+            ->get();
+
+        $pdf = PDF::loadView('agenda.pdf2', compact('agenda', 'goshwaras', 'secretaryUser'));
+        $filename = 'agenda-'.$agenda->id.'-'.time().'.pdf';
+        $tempAgendaPdf = storage_path('app/temp_agenda_'.time().'.pdf');
+
+        file_put_contents($tempAgendaPdf, $pdf->output());
+
+        $goshwaraPaths = [];
+        foreach ($goshwaras as $goshwara) {
+            if ($goshwara->goshwara && $goshwara->goshwara->file) {
+                $goshwaraPath = storage_path('app/public/'.str_replace('/', DIRECTORY_SEPARATOR, trim($goshwara->goshwara->file)));
+                if (! file_exists($goshwaraPath)) {
+                    $goshwaraPath = storage_path('app/'.str_replace('/', DIRECTORY_SEPARATOR, trim($goshwara->goshwara->file)));
+                }
+                if (file_exists($goshwaraPath) && strtolower(pathinfo($goshwaraPath, PATHINFO_EXTENSION)) === 'pdf') {
+                    $goshwaraPaths[] = $goshwaraPath;
+                }
+            }
+        }
+
+        if (! empty($goshwaraPaths)) {
+            try {
+                $pdfMerger = new PDFMerger();
+                $pdfMerger->addPDF($tempAgendaPdf, 'all');
+                foreach ($goshwaraPaths as $goshwaraPath) {
+                    $pdfMerger->addPDF($goshwaraPath, 'all');
+                }
+                $pdfMerger->merge('file', storage_path('app/public/pdf/'.$filename));
+            } catch (\Exception $e) {
+                Log::error('PDF Merge Error: '.$e->getMessage());
+                Storage::disk('public')->put('pdf/'.$filename, file_get_contents($tempAgendaPdf));
+            }
+        } else {
+            Storage::disk('public')->put('pdf/'.$filename, file_get_contents($tempAgendaPdf));
+        }
+
+        if (file_exists($tempAgendaPdf)) {
+            unlink($tempAgendaPdf);
+        }
+
+        $agenda->update(['pdf' => 'pdf/'.$filename]);
+    }
+
     public function index()
     {
         return Agenda::with(['meeting', 'assignGoshwaraToAgenda.goshwara.department'])
@@ -146,70 +200,7 @@ class AgendaRepository
                     ]);
                 }
 
-                // code to generate pdf with appended goshwara PDFs
-                $agenda->load('meeting');
-                $goshwaras = AssignGoshwaraToAgenda::with(['goshwara'])
-                    ->where('agenda_id', $agenda->id)->get();
-
-                // Generate main agenda PDF
-                $pdf = PDF::loadView('agenda.pdf2', compact('agenda', 'goshwaras'));
-                $filename = 'agenda-'.time().'.pdf';
-                $tempAgendaPdf = storage_path('app/temp_agenda_'.time().'.pdf');
-
-                // Save temporary agenda PDF
-                file_put_contents($tempAgendaPdf, $pdf->output());
-
-                // Get all goshwara PDF paths
-                $goshwaraPaths = [];
-                foreach ($goshwaras as $goshwara) {
-                    if ($goshwara->goshwara && $goshwara->goshwara->file) {
-                        // Check both storage/app/public and storage/app paths
-                        $goshwaraPath = storage_path('app/public/'.$goshwara->goshwara->file);
-                        if (! file_exists($goshwaraPath)) {
-                            $goshwaraPath = storage_path('app/'.$goshwara->goshwara->file);
-                        }
-                        if (file_exists($goshwaraPath) && strtolower(pathinfo($goshwaraPath, PATHINFO_EXTENSION)) === 'pdf') {
-                            $goshwaraPaths[] = $goshwaraPath;
-                        }
-                    }
-                }
-
-                // Merge PDFs if there are goshwara PDFs
-                if (! empty($goshwaraPaths)) {
-                    try {
-                        $pdfMerger = new PDFMerger();
-
-                        // Add agenda PDF
-                        $pdfMerger->addPDF($tempAgendaPdf, 'all');
-
-                        // Add goshwara PDFs
-                        foreach ($goshwaraPaths as $goshwaraPath) {
-                            $pdfMerger->addPDF($goshwaraPath, 'all');
-                        }
-
-                        // Merge and save
-                        $finalPdfPath = storage_path('app/public/pdf/'.$filename);
-                        $pdfMerger->merge('file', $finalPdfPath);
-
-                    } catch (\Exception $e) {
-                        Log::error('PDF Merge Error: '.$e->getMessage());
-                        // Fallback: save only agenda PDF
-                        Storage::disk('public')->put('pdf/'.$filename, file_get_contents($tempAgendaPdf));
-                    }
-                } else {
-                    // No goshwara PDFs, save only agenda PDF
-                    Storage::disk('public')->put('pdf/'.$filename, file_get_contents($tempAgendaPdf));
-                }
-
-                // Clean up temporary file
-                if (file_exists($tempAgendaPdf)) {
-                    unlink($tempAgendaPdf);
-                }
-
-                Agenda::where('id', $agenda->id)->update([
-                    'pdf' => 'pdf/'.$filename,
-                ]);
-                // end of code to generate pdf
+                $this->generateAgendaPdf($agenda);
             }
 
             DB::commit();
@@ -317,90 +308,7 @@ class AgendaRepository
                     Agenda::where('id', $id)->update(['is_meeting_schedule' => 1]);
                 }
 
-                // code to generate pdf with appended goshwara PDFs
-                $agenda->load('meeting');
-                $goshwaras = AssignGoshwaraToAgenda::with(['goshwara'])
-                    ->where('agenda_id', $agenda->id)->get();
-
-                // Generate main agenda PDF
-
-                $pdf = PDF::loadView('agenda.pdf2', compact('agenda', 'goshwaras'));
-
-                $pdfName = $agenda->id.'-'.time().'.pdf';
-                $tempAgendaPdf = storage_path('app/temp_agenda_'.time().'.pdf');
-
-                // Save temporary agenda PDF
-                //dd($pdf->output());
-                file_put_contents($tempAgendaPdf, $pdf->output());
-
-                // Get all goshwara PDF paths
-                $goshwaraPaths = [];
-                foreach ($goshwaras as $goshwara) {
-                    if ($goshwara->goshwara && $goshwara->goshwara->file) {
-                        // Check both storage/app/public and storage/app paths
-                        $goshwaraPath = storage_path('app/public/'.str_replace('/', DIRECTORY_SEPARATOR, trim($goshwara->goshwara->file)));
-
-                        if (! file_exists($goshwaraPath)) {
-
-                            $goshwaraPath = storage_path('app/'.str_replace('/', DIRECTORY_SEPARATOR, trim($goshwara->goshwara->file)));
-
-                        }
-                        //dd($goshwaraPath);
-                        if (file_exists($goshwaraPath)) {
-
-                            $extension = strtolower(pathinfo($goshwaraPath, PATHINFO_EXTENSION));
-
-                            if ($extension === 'pdf') {
-                                $goshwaraPaths[] = $goshwaraPath;
-                            }
-                        }
-
-                    }
-                }
-
-                // Merge PDFs if there are goshwara PDFs
-
-                if (! empty($goshwaraPaths)) {
-                    try {
-                        $pdfMerger = new PDFMerger();
-
-                        // Add agenda PDF
-                        $pdfMerger->addPDF($tempAgendaPdf, 'all');
-
-                        // Add goshwara PDFs
-
-                        foreach ($goshwaraPaths as $goshwaraPath) {
-
-                            $pdfMerger->addPDF($goshwaraPath, 'all');
-
-                        }
-
-                        // Merge and save
-                        $finalPdfPath = storage_path('app/public/pdf/'.$pdfName);
-                        //dd($finalPdfPath);
-                        $pdfMerger->merge('file', $finalPdfPath);
-
-                    } catch (\Exception $e) {
-
-                        Log::error('PDF Merge Error: '.$e->getMessage());
-                        // Fallback: save only agenda PDF
-                        Storage::disk('public')->put('pdf/'.$pdfName, file_get_contents($tempAgendaPdf));
-                    }
-                } else {
-                    //dd(1);
-                    // No goshwara PDFs, save only agenda PDF
-                    Storage::disk('public')->put('pdf/'.$pdfName, file_get_contents($tempAgendaPdf));
-                }
-
-                // Clean up temporary file
-                if (file_exists($tempAgendaPdf)) {
-                    unlink($tempAgendaPdf);
-                }
-
-                Agenda::where('id', $agenda->id)->update([
-                    'pdf' => 'pdf/'.$pdfName,
-                ]);
-                // end of code to generate pdf
+                $this->generateAgendaPdf($agenda);
             }
 
             DB::commit();

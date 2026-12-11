@@ -209,7 +209,7 @@
 
 
 
-                @canany(['agenda.view', 'suplimentry-agenda.view', 'agenda-approval.pending'])
+                @canany(['agenda.view', 'agenda.list', 'suplimentry-agenda.view', 'agenda-approval.pending'])
                     <li class="nav-item">
                         <a class="nav-link menu-link {{ request()->routeIs('agenda.*') ? 'active' : '' }} {{ request()->routeIs('suplimentry-agenda.*') ? 'active' : '' }}"
                             href="#sidebarAgenda" data-bs-toggle="collapse" role="button" aria-expanded="false"
@@ -226,12 +226,13 @@
                                             class="nav-link {{ request()->routeIs('agenda.index') ? 'active' : '' }}"
                                             data-key="t-horizontal">New Agenda</a>
                                     </li>
+                                @endcan
+                                @can('agenda.list')
                                     <li class="nav-item">
                                         <a href="{{ route('agenda.list') }}"
                                             class="nav-link {{ request()->routeIs('agenda.list') ? 'active' : '' }}"
                                             data-key="t-horizontal">Final Agenda</a>
                                     </li>
-
                                 @endcan
                                 @can('agenda-approval.pending')
                                     <li class="nav-item">
