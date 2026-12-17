@@ -168,67 +168,43 @@
                             </div> --}}
 
 
-                            <h4>Department Attendance</h4>
+                            <h4>Member Attendance</h4>
                                 <div class="mb-3 row">
                                     <div class="col-12">
                                         <div class="table-responsive">
                                             <table class="table table-bordered">
                                                 <thead>
                                                     <tr>
-                                                        <th>Department</th>
-                                                        <th>Name</th>
+                                                        <th>Member Name</th>
+                                                        <th>Designation</th>
                                                         <th>In Time</th>
                                                         <th>Out Time</th>
-                                                        <th><button type="button" class="btn btn-primary btn-sm" id="addMoreDepartmentButton">Add</button></th>
+                                                        <th><button type="button" class="btn btn-primary btn-sm" id="addMoreMemberButton">Add</button></th>
                                                     </tr>
                                                 </thead>
-                                                <tbody id="departmentAttendanceTbody">
+                                                <tbody id="memberAttendanceTbody">
                                                     @php $count = 1; @endphp
-                                                    @foreach($departmentAttendanceMarks as $key => $departmentAttendanceMark)
-                                                    <tr id="departmentTrRow1">
+                                                    @foreach($members as $key => $member)
+                                                    @php
+                                                        $memberAttendance = $attendanceMarks->firstWhere('member_id', $member->member_id);
+                                                    @endphp
+                                                    <tr id="memberTrRow{{ $key+1 }}">
                                                         <td>
                                                             <input type="hidden" class="dataId" value="{{ $key+1 }}">
-                                                            <input type="hidden" class="dataDepartmentAttendanceId" name="department_attendance_id[]" value="{{ $departmentAttendanceMark->id }}">
-                                                            <select name="department_id[]" class="form-select selectDepartmentForAttendance" required>
-                                                                <option value="">Select Department</option>
-                                                                @foreach($departments as $department)
-                                                                <option @if($departmentAttendanceMark->department_id == $department->id) selected @endif value="{{ $department->id }}">{{ $department->name }}</option>
-                                                                @endforeach
-                                                            </select>
+                                                            <input type="hidden" class="dataMemberAttendanceId" name="member_attendance_id[]" value="{{ $memberAttendance->id ?? '' }}">
+                                                            <input type="text" class="form-control memberName" value="{{ $member->member?->name }}" readonly>
                                                         </td>
                                                         <td>
-                                                            <input type="text" required name="department_name[]" class="form-control departmentInputName" value="{{ $departmentAttendanceMark->name }}">
+                                                            <input type="text" class="form-control memberDesignation" value="{{ $member->member?->designation ?? 'N/A' }}" readonly>
                                                         </td>
                                                         <td>
-                                                            <input type="time" name="department_in_time[]" class="form-control departmentInTime" value="{{ $departmentAttendanceMark->in_time }}" required>
+                                                            <input type="time" name="member_in_time[]" class="form-control memberInTime" value="{{ $memberAttendance ? date('H:i', strtotime($memberAttendance->in_time)) : '' }}">
                                                         </td>
-                                                        <td><input type="time" name="department_out_time[]" class="form-control departmentOutTime" value="{{ $departmentAttendanceMark->out_time }}"></td>
-                                                        <td><button type="button" class="btn btn-primary btn-sm markDepartment">Mark</button></td>
+                                                        <td><input type="time" name="member_out_time[]" class="form-control memberOutTime" value="{{ $memberAttendance ? ($memberAttendance->out_time ? date('H:i', strtotime($memberAttendance->out_time)) : '') : '' }}"></td>
+                                                        <td><button type="button" class="btn btn-primary btn-sm markMember">Mark</button></td>
                                                     </tr>
                                                     @php $count++; @endphp
                                                     @endforeach
-
-                                                    @if($count == "1")
-                                                    <tr id="departmentTrRow1">
-                                                        <td>
-                                                            <input type="hidden" class="dataId" value="1">
-                                                            <input type="hidden" class="dataDepartmentAttendanceId" name="department_attendance_id[]" value="">
-                                                            <select name="department_id[]" class="form-select selectDepartmentForAttendance" required>
-                                                                <option value="">Select Department</option>
-                                                                @foreach($departments as $department)
-                                                                <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                                                @endforeach
-                                                            </select>
-                                                        </td>
-                                                        <td>
-                                                            <input type="text" name="department_name[]" class="form-control departmentInputName" required>
-                                                        </td>
-                                                        <td>
-                                                            <input type="time" value="{{ date('H:i') }}" name="department_in_time[]" class="form-control departmentInTime" required></td>
-                                                        <td><input type="time" name="department_out_time[]" class="form-control departmentOutTime"></td>
-                                                        <td><button type="button" class="btn btn-primary btn-sm markDepartment">Mark</button></td>
-                                                    </tr>
-                                                    @endif
                                                 </tbody>
                                             </table>
                                         </div>
@@ -438,85 +414,84 @@
         </script>
 
 
-        {{-- js for department --}}
+        {{-- js for member --}}
         <script>
             $(document).ready(function(){
-                var departmentRowCount = 200;
-                $('body').on('click', '#addMoreDepartmentButton', function(){
-                    let html = `<tr id="departmentTrRow${departmentRowCount}">
+                var memberRowCount = 200;
+                $('body').on('click', '#addMoreMemberButton', function(){
+                    let html = `<tr id="memberTrRow${memberRowCount}">
                             <td>
-                                <input type="hidden" class="dataId" value="${departmentRowCount}">
-                                <input type="hidden" class="dataDepartmentAttendanceId" name="department_attendance_id[]" value="">
-                                <select name="department_id[]" class="form-select selectDepartmentForAttendance" required>
-                                    <option value="">Select Department</option>
-                                    @foreach($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                <input type="hidden" class="dataId" value="${memberRowCount}">
+                                <input type="hidden" class="dataMemberAttendanceId" name="member_attendance_id[]" value="">
+                                <select name="member_id[]" class="form-select selectMemberForAttendance" required>
+                                    <option value="">Select Member</option>
+                                    @foreach($members as $member)
+                                    <option value="{{ $member->member_id }}">{{ $member->member?->name }}</option>
                                     @endforeach
                                 </select>
                             </td>
                             <td>
-                                <input type="text" name="department_name[]" class="form-control departmentInputName" required>
+                                <input type="text" name="member_designation[]" class="form-control memberDesignation" readonly>
                             </td>
                             <td>
-                                <input type="time" name="department_in_time[]" class="form-control departmentInTime" required></td>
-                            <td><input type="time" name="department_out_time[]" class="form-control departmentOutTime"></td>
-                            <td><button type="button" class="btn btn-primary btn-sm markDepartment">Mark</button>&nbsp;<button type="button" class="btn btn-danger btn-sm removeDepartment" data-id="${departmentRowCount}">Remove</button></td>
+                                <input type="time" name="member_in_time[]" class="form-control memberInTime" required></td>
+                            <td><input type="time" name="member_out_time[]" class="form-control memberOutTime"></td>
+                            <td><button type="button" class="btn btn-primary btn-sm markMember">Mark</button>&nbsp;<button type="button" class="btn btn-danger btn-sm removeMember" data-id="${memberRowCount}">Remove</button></td>
                         </tr>`;
 
-                    $('#departmentAttendanceTbody').append(html);
-                    departmentRowCount++;
+                    $('#memberAttendanceTbody').append(html);
+                    memberRowCount++;
                 });
 
-
-                $('body').on('click', '.removeDepartment', function(){
-                    let departmentId = $(this).attr('data-id');
-                    $('#departmentTrRow'+departmentId).remove();
+                $('body').on('change', '.selectMemberForAttendance', function(){
+                    let memberId = $(this).val();
+                    let memberDesignation = '';
+                    @foreach($members as $member)
+                        if(memberId == '{{ $member->member_id }}'){
+                            memberDesignation = '{{ $member->member?->designation ?? "N/A" }}';
+                        }
+                    @endforeach
+                    $(this).closest('tr').find('.memberDesignation').val(memberDesignation);
                 });
 
+                $('body').on('click', '.removeMember', function(){
+                    let memberId = $(this).attr('data-id');
+                    $('#memberTrRow'+memberId).remove();
+                });
 
-                $('body').on('click', '.markDepartment', function(){
-                    // $(this).prop('disabled', true);
+                $('body').on('click', '.markMember', function(){
                     let dataId = $(this).closest('tr').find('.dataId').val();
-                    let dataDepartmentAttendanceId = $(this).closest('tr').find('.dataDepartmentAttendanceId').val();
-                    let department_id = $(this).closest('tr').find('.selectDepartmentForAttendance').val();
-
-                    let inTime = $(this).closest('tr').find('.departmentInTime').val();
-                    let outTime = $(this).closest('tr').find('.departmentOutTime').val();
+                    let dataMemberAttendanceId = $(this).closest('tr').find('.dataMemberAttendanceId').val();
+                    let member_id = $(this).closest('tr').find('input[name="member_id[]"]').val() || $(this).closest('tr').find('.memberName').data('member-id');
+                    let inTime = $(this).closest('tr').find('.memberInTime').val();
+                    let outTime = $(this).closest('tr').find('.memberOutTime').val();
                     let scheduleMeetingId = $('#scheduleMeetingId').val();
                     let meetingId = $('#meetingId').val();
-                    let name = $(this).closest('tr').find('.departmentInputName').val();
 
-                    if(department_id == "" || inTime == "" || name == ""){
-                        if(name == ""){
-                            $(this).closest('tr').find('.departmentInputName').css('border', '1px solid red');
-                        }
-
-                        if(department_id == ""){
-                            $(this).closest('tr').find('.selectDepartmentForAttendance').css('border', '1px solid red');
+                    if(member_id == "" || inTime == ""){
+                        if(member_id == ""){
+                            $(this).closest('tr').find('.selectMemberForAttendance').css('border', '1px solid red');
                         }
 
                         if(inTime == ""){
-                            $(this).closest('tr').find('.departmentInTime').css('border', '1px solid red');
+                            $(this).closest('tr').find('.memberInTime').css('border', '1px solid red');
                         }
                         return false;
                     }else{
-                        $(this).closest('tr').find('.selectDepartmentForAttendance').css('border', '1px solid #e9ebec');
-                        $(this).closest('tr').find('.departmentInputName').css('border', '1px solid #e9ebec');
-                        $(this).closest('tr').find('.departmentInTime').css('border', '1px solid #e9ebec');
+                        $(this).closest('tr').find('.selectMemberForAttendance').css('border', '1px solid #e9ebec');
+                        $(this).closest('tr').find('.memberInTime').css('border', '1px solid #e9ebec');
                     }
 
                     $.ajax({
-                        url: "{{ route('attendance.saveDepartmentSingleMark') }}",
+                        url: "{{ route('attendance.saveSingleMark') }}",
                         type: 'POST',
                         data: {
                             id: dataId,
                             schedule_meeting_id: scheduleMeetingId,
-                            name: name,
                             meeting_id: meetingId,
-                            dataDepartmentAttendanceId: dataDepartmentAttendanceId,
+                            memberId: member_id,
                             inTime: inTime,
-                            outTime: outTime,
-                            department_id: department_id,
+                            outTime: outTime
                         },
                         beforeSend: function()
                         {
@@ -526,8 +501,9 @@
                         success: function(data)
                         {
                             if (!data.error){
-                                $('#departmentTrRow'+data.id).find('.dataDepartmentAttendanceId').val(data.departmentAttenceId);
-                                $('#departmentTrRow'+data.id).find('.removeDepartment').remove();
+                                $('#memberTrRow'+data.id).find('.dataMemberAttendanceId').val(data.id);
+                                $('#memberTrRow'+data.id).find('.removeMember').remove();
+                                swal("Success!", "Member attendance marked successfully", "success");
                             }
                             else{
                                 swal("Error!", data.error, "error");
@@ -559,6 +535,7 @@
                     });
                 });
             });
+        </script>
 
 
             $(document).ready(function(){

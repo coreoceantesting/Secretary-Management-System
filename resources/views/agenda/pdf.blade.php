@@ -53,7 +53,7 @@
     </p>
     <section class="subject"><b style="font-size: 21px;">विषय सूची</b></section>
     @foreach($goshwaras as $goshwara)
-    <p>{{ $loop->iteration }}. {{ $goshwara?->goshwara?->subject }}</p>
+        <p><b>{{ $loop->iteration }}. {{ $goshwara?->goshwara?->subject }}</b></p>
     @endforeach
 
     <table style="width: 100%">
