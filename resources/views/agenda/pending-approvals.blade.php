@@ -13,7 +13,6 @@
                                     <th>Sr no.</th>
                                     <th>Meeting Committee</th>
                                     <th>Meeting No.</th>
-                                    <th>Agenda Subject</th>
                                     <th>Date</th>
                                     <th>Time</th>
                                     <th>Meeting Venue</th>
@@ -25,8 +24,7 @@
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $agenda->meeting?->name }}</td>
-                                        <td>{{ $agenda->latestScheduleMeeting?->unique_id }}</td>
-                                        <td>{{ $agenda->subject }}</td>
+                                        <td>{{ $agenda->meeting_no }}</td>
                                         <td>{{ date('d-m-Y', strtotime($agenda->date)) }}</td>
                                         <td>{{ date('h:i A', strtotime($agenda->time)) }}</td>
                                         <td>{{ $agenda->place }}</td>
@@ -38,7 +36,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="text-center">No pending agendas for approval</td>
+                                        <td colspan="7" class="text-center">No pending agendas for approval</td>
                                     </tr>
                                 @endforelse
                             </tbody>

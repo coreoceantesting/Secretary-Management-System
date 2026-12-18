@@ -49,7 +49,8 @@
          <div style="display: inline-block; text-align: left; style="font-size: 20px;">
             जा. क्र. पमपा/सचिव/२०-२६/प्र.क्र.०४/१२४/२६<br>
             महापालिका सचिव कार्यालय,<br>
-            दिनांक : {{ date('d/m/Y', strtotime($agenda->date)) }}
+            दिनांक : {{ date('d/m/Y', strtotime($agenda->date)) }}<br>
+            Meeting No. : {{ $agenda->meeting_no ?? $agenda->subject }}
          </div>
     </div>
 
@@ -94,10 +95,9 @@
 
         ४. मा. आयुक्त महोदयांकडील कार्यालीन कामकाज :<br><br>
 
-        @php $count = 1; @endphp
         @foreach ($goshwaras as $goshwara)
-            @if ($goshwara->goshwara?->is_mayor_selected)
-                &nbsp;&nbsp;&nbsp;&nbsp;{{ $count++ }}. {{ $goshwara->goshwara->subject }}<br><br>
+            @if ($goshwara->goshwara)
+                &nbsp;&nbsp;&nbsp;&nbsp;{{ $goshwara->sequence_no }}. {{ $goshwara->goshwara->subject }}<br><br>
             @endif
         @endforeach
     </div>

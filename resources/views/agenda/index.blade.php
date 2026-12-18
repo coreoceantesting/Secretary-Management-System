@@ -32,10 +32,11 @@
                                 <span class="text-danger is-invalid meeting_id_err"></span>
                             </div>
                             <div class="col-md-4">
-                                <label class="col-form-label" for="subject">Agenda Subject(अजेंडा विषय) <span
+                                <label class="col-form-label" for="meeting_no">Meeting No. <span
                                         class="text-danger">*</span></label>
-                                <textarea class="form-control" id="subject" name="subject" placeholder="Enter Agenda Subject" required></textarea>
-                                <span class="text-danger is-invalid subject_err"></span>
+                                <input class="form-control" id="meeting_no" name="meeting_no"
+                                    placeholder="Enter Meeting No." required>
+                                <span class="text-danger is-invalid meeting_no_err"></span>
                             </div>
                             <div class="col-md-4">
                                 <label class="col-form-label" for="previous_meeting_minutes">
@@ -73,6 +74,7 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
+                                    <th>Sequence No.</th>
                                     <th>Meeting Committee</th>
                                     <th>Department</th>
                                     <th>Goshwara Outward no.</th>
@@ -123,11 +125,11 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label class="col-form-label" for="subject">Agenda Subject(अजेंडा विषय) <span
+                                <label class="col-form-label" for="meeting_no">Meeting No. <span
                                         class="text-danger">*</span></label>
-                                <textarea class="form-control" id="subject" name="subject"
-                                    placeholder="Agenda Subject" required></textarea>
-                                <span class="text-danger is-invalid subject_err"></span>
+                                <input class="form-control" id="meeting_no" name="meeting_no"
+                                    placeholder="Enter Meeting No." required>
+                                <span class="text-danger is-invalid meeting_no_err"></span>
                             </div>
                             <div class="col-md-4">
                                 <label class="col-form-label" for="date">Meeting Date <span
@@ -157,6 +159,7 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
+                                    <th>Sequence No.</th>
                                     <th>Meeting Committee</th>
                                     <th>Department</th>
                                     <th>Goshwara Outward no.</th>
@@ -206,7 +209,7 @@
                                     <th>Meeting Committee</th>
 
                                     <th>Department</th>
-                                    <th>Agenda Subject</th>
+                                    <th>Meeting No.</th>
                                     {{-- <th>Goshwara Subject</th> --}}
                                     {{-- <th>Agenda File</th> --}}
                                     <th>Date</th>
@@ -230,7 +233,7 @@
                                             @endforeach
                                         </td>
                                         <td>
-                                            {{ $agenda->subject }}
+                                            {{ $agenda->meeting_no ?? $agenda->subject }}
                                             {{-- @foreach ($agenda?->assignGoshwaraToAgenda as $subject)
                                                 @if ($subject?->goshwara?->file)
                                                     <a target="_blank"
@@ -309,7 +312,7 @@
         opacity: 0.6;
     }
 
-    /* Fixed width for Agenda Subject column with text wrapping */
+    /* Fixed width for Meeting No. column with text wrapping */
     #buttons-datatables tbody td:nth-child(4) {
         max-width: 250px;
         word-wrap: break-word;
@@ -397,7 +400,7 @@
                 if (!data.error) {
                     $("#editForm input[name='edit_model_id']").val(data.agenda.id);
                     $("#editForm select[name='meeting_id']").html(data.meetingHtml);
-                    $("#editForm textarea[name='subject']").val(data.agenda.subject);
+                    $("#editForm input[name='meeting_no']").val(data.agenda.meeting_no);
                     $("#editForm input[name='date']").val(data.agenda.date);
                     $("#editForm input[name='time']").val(data.agenda.time);
                     $("#editForm input[name='place']").val(data.agenda.place);
@@ -564,6 +567,9 @@
                                     <td>
                                         <input type="checkbox" name="goshwara_id[]" value="${val.id}" class="form-check" checked>
                                     </td>
+                                    <td>
+                                        <input type="number" name="sequence_no[${val.id}]" value="${key + 1}" min="1" class="form-control form-control-sm goshwara-sequence" required>
+                                    </td>
                                     <td>${val.meeting ? val.meeting.name : '-'}</td>
                                     <td>${val.department ? val.department.name : '-'}</td>
                                     <td>${val.outward_no ?? '-'}</td>
@@ -595,6 +601,10 @@
                 $('#preloader').css('visibility', 'hidden');
             },
         });
+    });
+
+    $('body').on('change', 'input[name="goshwara_id[]"]', function() {
+        $(this).closest('tr').find('.goshwara-sequence').prop('disabled', !$(this).is(':checked'));
     });
 </script>
 

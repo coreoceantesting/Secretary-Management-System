@@ -35,11 +35,7 @@
                                         <tbody>
                                             <tr>
                                                 <th style="width: 25%">Meeting No.(बैठक क्र.)</th>
-                                                <td>{{ $attendance->unique_id }}</td>
-                                            </tr>
-                                            <tr>
-                                                <th style="width: 25%">Agenda Subject(अजेंडाचे विषय)</th>
-                                                <td>{{ $attendance->agenda?->subject }}</td>
+                                                <td>{{ $attendance->agenda?->meeting_no }}</td>
                                             </tr>
                                             <tr>
                                                 <th>Agenda File(अजेंडा फाइल)</th>

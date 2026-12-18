@@ -75,6 +75,7 @@ class AgendaController extends Controller
 
         $goshwaraHtml = '';
         foreach ($goshwaras as $goshwara) {
+            $sequenceNo = $goshwara->assignGoshwaraToAgenda->first()?->sequence_no;
             $goshwaraStatus = match ($goshwara->status) {
                 'closed' => 'Closed (samapt)',
                 'suspended' => 'Suspended (stagit)',
@@ -83,6 +84,9 @@ class AgendaController extends Controller
             $goshwaraHtml .= '<tr>
                                     <td>
                                         <input type="checkbox" name="goshwara_id[]" value="' . $goshwara->id . '" class="form-check" checked>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="sequence_no[' . $goshwara->id . ']" value="' . $sequenceNo . '" min="1" class="form-control form-control-sm goshwara-sequence" required>
                                     </td>
                                     <td>' . $goshwara?->meeting?->name . '</td>
                                     <td>' . $goshwara?->department?->name . '</td>
@@ -93,7 +97,12 @@ class AgendaController extends Controller
                                 </tr>';
         }
 
+        $nextSequenceNo = $goshwaras
+            ->max(fn ($goshwara) => $goshwara->assignGoshwaraToAgenda->first()?->sequence_no)
+            ?? count($goshwaras);
         foreach ($notAssignedGoshwaras as $notAssignedGoshwara) {
+            $nextSequenceNo++;
+            $sequenceNo = $nextSequenceNo;
             $goshwaraStatus = match ($notAssignedGoshwara->status) {
                 'closed' => 'Closed (samapt)',
                 'suspended' => 'Suspended (stagit)',
@@ -102,6 +111,9 @@ class AgendaController extends Controller
             $goshwaraHtml .= '<tr>
                                     <td>
                                         <input type="checkbox" name="goshwara_id[]" value="' . $notAssignedGoshwara->id . '" class="form-check">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="sequence_no[' . $notAssignedGoshwara->id . ']" value="' . $sequenceNo . '" min="1" class="form-control form-control-sm goshwara-sequence" disabled required>
                                     </td>
                                     <td>' . $notAssignedGoshwara?->meeting?->name . '</td>
                                     <td>' . $notAssignedGoshwara?->department?->name . '</td>

@@ -27,6 +27,8 @@ class AgendaRepository
         $agenda->load('meeting');
         $goshwaras = AssignGoshwaraToAgenda::with(['goshwara'])
             ->where('agenda_id', $agenda->id)
+            ->orderBy('sequence_no')
+            ->orderBy('id')
             ->get();
 
         $pdf = PDF::loadView('agenda.pdf2', compact('agenda', 'goshwaras', 'secretaryUser'));
@@ -107,46 +109,47 @@ class AgendaRepository
 
     public function getAddNotAssignedGoshwara($meetingId)
     {
-        return  Goshwara::select('id', 'meeting_id', 'department_id', 'subject', 'outward_no', 'file', 'created_at')
+        $goshwaras = Goshwara::select(
+            'id',
+            'meeting_id',
+            'department_id',
+            'subject',
+            'outward_no',
+            'file',
+            'status',
+            'created_at'
+        )
             ->with([
                 'meeting:id,name',
                 'department:id,name',
             ])
-            ->doesntHave('assignGoshwaraToAgenda')
+           // ->doesntHave('assignGoshwaraToAgenda')
+           ->where('status', '!=', 'closed')
             ->where('is_sent', 1)
             ->where('meeting_id', $meetingId)
             ->get();
 
-        // $previousScheduleMeeting = ScheduleMeeting::where('meeting_id', $meetingId)
-        //     ->orderBy('date', 'desc')
-        //     ->skip(1)
-        //     ->first();
+        $previousMeetingDate = ScheduleMeeting::where('meeting_id', $meetingId)
+            ->orderByDesc('date')
+            ->orderByDesc('time')
+            ->value('date');
 
-        // $previousMeetingDate = $previousScheduleMeeting ? $previousScheduleMeeting->date : null;
+        return $goshwaras
+            ->sortBy(function ($goshwara) use ($previousMeetingDate) {
+                $isFromPreviousMeeting = $previousMeetingDate
+                    && $goshwara->created_at->toDateString() < $previousMeetingDate;
 
-        // $categorized = [
-        //     'suspended' => [],
-        //     'pending' => [],
-        //     'new' => []
-        // ];
+                if ($isFromPreviousMeeting && $goshwara->status === 'pending') {
+                    return 0;
+                }
 
-        // foreach ($goshwaras as $goshwara) {
-        //     $wasSuspended = Agenda::whereHas('assignGoshwaraToAgenda', function ($q) use ($goshwara) {
-        //         $q->where('goshwara_id', $goshwara->id);
-        //     })->where('meeting_id', $meetingId)
-        //     ->where('is_suspended', 1)
-        //     ->exists();
+                if ($isFromPreviousMeeting && $goshwara->status === 'suspended') {
+                    return 1;
+                }
 
-        //     if ($wasSuspended) {
-        //         $categorized['suspended'][] = $goshwara;
-        //     } elseif ($previousMeetingDate && $goshwara->created_at < $previousMeetingDate) {
-        //         $categorized['pending'][] = $goshwara;
-        //     } else {
-        //         $categorized['new'][] = $goshwara;
-        //     }
-        // }
-
-        // return $categorized;
+                return 2;
+            })
+            ->values();
     }
 
     public function getMeetings()
@@ -175,9 +178,22 @@ class AgendaRepository
 
     public function getAssignedGoshwaraById($id, $meetingId)
     {
-        return Goshwara::orWhereHas('assignGoshwaraToAgenda', function ($q) use ($id) {
+        return Goshwara::whereHas('assignGoshwaraToAgenda', function ($q) use ($id) {
             return $q->where('agenda_id', $id);
-        })->with(['meeting', 'department'])->where('meeting_id', $meetingId)->where('is_sent', 1)->get();
+        })->with([
+            'meeting',
+            'department',
+            'assignGoshwaraToAgenda' => function ($q) use ($id) {
+                return $q->where('agenda_id', $id);
+            },
+        ])
+            ->where('meeting_id', $meetingId)
+            ->where('is_sent', 1)
+            ->get()
+            ->sortBy(function ($goshwara) {
+                return $goshwara->assignGoshwaraToAgenda->first()?->sequence_no ?? PHP_INT_MAX;
+            })
+            ->values();
     }
 
     public function store($request)
@@ -193,10 +209,12 @@ class AgendaRepository
             $agenda = Agenda::create($requestData);
 
             if ($request->has('goshwara_id')) {
+                $sequenceNumbers = $request->input('sequence_no', []);
                 for ($i = 0; $i < count($request->goshwara_id); $i++) {
                     AssignGoshwaraToAgenda::create([
                         'agenda_id' => $agenda->id,
                         'goshwara_id' => $request->goshwara_id[$i],
+                        'sequence_no' => $sequenceNumbers[$request->goshwara_id[$i]],
                     ]);
                 }
 
@@ -247,10 +265,12 @@ class AgendaRepository
                 ]);
 
                 AssignGoshwaraToAgenda::where('agenda_id', $id)->delete();
+                $sequenceNumbers = $request->input('sequence_no', []);
                 for ($i = 0; $i < count($request->goshwara_id); $i++) {
                     AssignGoshwaraToAgenda::create([
                         'agenda_id' => $id,
                         'goshwara_id' => $request->goshwara_id[$i],
+                        'sequence_no' => $sequenceNumbers[$request->goshwara_id[$i]],
                     ]);
 
                     if (Auth::user()->roles[0]->name == 'Mayor') {

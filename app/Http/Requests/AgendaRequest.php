@@ -25,15 +25,19 @@ class AgendaRequest extends FormRequest
         if ($this->edit_model_id) {
             $rule = [
                 'agendafile' => "nullable|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG|max:2010",
-                'subject' => 'required',
-                'goshwara_id' => ['required', new RequiredOne]
+                'meeting_no' => 'required',
+                'goshwara_id' => ['required', new RequiredOne],
+                'sequence_no' => 'required|array',
+                'sequence_no.*' => 'required|integer|min:1|distinct',
             ];
         } else {
             $rule = [
                 'agendafile' => 'nullable|mimes:pdf,PDF,doc,DOC,docx,DOCX,png,PNG,jpg,JPG,jpeg,JPEG|max:2010',
-                'subject' => 'required',
+                'meeting_no' => 'required',
                 'previous_meeting_minutes' => 'nullable',
-                'goshwara_id' => ['required', new RequiredOne]
+                'goshwara_id' => ['required', new RequiredOne],
+                'sequence_no' => 'required|array',
+                'sequence_no.*' => 'required|integer|min:1|distinct',
             ];
         }
 
@@ -46,8 +50,28 @@ class AgendaRequest extends FormRequest
             'agendafile.required' => 'Please select file',
             'agendafile.mimes' => 'Only image, pdf and doc file supported',
             'agendafile.max' => 'File must be less than 2mb',
-            'subject.required' => 'Please enter subject',
-            'goshwara_id.required' => 'Please check atleast one meeting'
+            'meeting_no.required' => 'Please enter meeting number',
+            'goshwara_id.required' => 'Please check atleast one meeting',
+            'sequence_no.required' => 'Please enter sequence number for each selected goshwara',
+            'sequence_no.*.required' => 'Please enter sequence number for each selected goshwara',
+            'sequence_no.*.integer' => 'Sequence number must be a number',
+            'sequence_no.*.min' => 'Sequence number must be greater than zero',
+            'sequence_no.*.distinct' => 'Sequence numbers must be unique',
         ];
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $selectedIds = array_map('intval', (array) $this->input('goshwara_id', []));
+            $sequenceIds = array_map('intval', array_keys((array) $this->input('sequence_no', [])));
+
+            if (array_diff($selectedIds, $sequenceIds)) {
+                $validator->errors()->add(
+                    'sequence_no',
+                    'Please enter sequence number for each selected goshwara'
+                );
+            }
+        });
     }
 }

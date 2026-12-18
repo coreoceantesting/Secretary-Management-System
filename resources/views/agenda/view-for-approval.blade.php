@@ -18,17 +18,14 @@
                     </div>
 
                     <div class="row mb-3">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <p><strong>Meeting Committee:</strong> {{ $agenda->meeting?->name }}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <p><strong>Meeting No.:</strong> {{ $agenda->latestScheduleMeeting?->unique_id }}</p>
                         </div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <p><strong>Subject:</strong> {{ $agenda->subject }}</p>
+                            <p><strong>Meeting No.:</strong> {{ $agenda->meeting_no }}</p>
                         </div>
                         <div class="col-md-6">
                             <p><strong>Date:</strong> {{ date('d-m-Y', strtotime($agenda->date)) }}</p>
@@ -64,8 +61,7 @@
                                     <table class="table table-sm table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>Sr No.</th>
-                                                <th>Goshwara No.</th>
+                                                <th>Sequence No.</th>
                                                 <th>Department</th>
                                                 <th>Subject</th>
                                                 <th>Goshwara Status</th>
@@ -74,8 +70,7 @@
                                         <tbody>
                                             @foreach ($agenda->assignGoshwaraToAgenda as $goshwara)
                                                 <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $goshwara->goshwara?->goshwara_no }}</td>
+                                                    <td>{{ $goshwara->sequence_no }}</td>
                                                     <td>{{ $goshwara->goshwara?->department?->name }}</td>
                                                     <td>{{ $goshwara->goshwara?->subject }}</td>
                                                     <td>

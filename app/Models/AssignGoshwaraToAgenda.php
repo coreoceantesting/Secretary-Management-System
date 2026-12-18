@@ -11,7 +11,7 @@ class AssignGoshwaraToAgenda extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['agenda_id', 'goshwara_id'];
+    protected $fillable = ['agenda_id', 'goshwara_id', 'sequence_no'];
 
     public function goshwara()
     {
