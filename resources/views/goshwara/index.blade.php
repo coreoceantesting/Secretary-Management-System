@@ -66,6 +66,8 @@
                                                     <span class="badge bg-success">Closed (samapt)</span>
                                                 @elseif(($goshwara->status ?? 'pending') == 'suspended')
                                                     <span class="badge bg-danger">Suspended (stagit)</span>
+                                                @elseif(($goshwara->status ?? 'pending') == 'current')
+                                                    <span class="badge bg-warning text-dark">Current</span>
                                                 @else
                                                     <span class="badge bg-warning text-dark">Pending</span>
                                                 @endif

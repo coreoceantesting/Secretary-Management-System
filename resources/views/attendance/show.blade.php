@@ -90,6 +90,7 @@
                                                         <td>
                                                             <select class="form-select goshwara-status" data-goshwara-id="{{ $goshwara->id }}">
                                                                 <option value="pending" @if($goshwara->status == 'pending') selected @endif>Pending</option>
+                                                                <option value="current" @if($goshwara->status == 'current') selected @endif>Current</option>
                                                                 <option value="closed" @if($goshwara->status == 'closed') selected @endif>Closed (samapt)</option>
                                                                 <option value="suspended" @if($goshwara->status == 'suspended') selected @endif>Suspended (stagit)</option>
                                                             </select>

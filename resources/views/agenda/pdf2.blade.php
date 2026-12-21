@@ -80,20 +80,22 @@
 
     <!-- Subject -->
     <div class="center bold underline mt-30" style="font-size: 20px;">
-        {{ $agenda->meeting->name ?? '' }}, दिनांक {{ date('d/m/Y', strtotime($agenda->date)) }} ची<br>
+        {{ $agenda->meeting->name ?? '' }}, {{ $agenda->meeting_no ?? '' }}, दिनांक {{ date('d/m/Y', strtotime($agenda->date)) }} ची<br>
         विषय पत्रिका<br>
         विषय
     </div>
 
     <!-- Points -->
     <div class="mt-20">
-        १. मागील {{ $agenda->meeting->name ?? 'सर्वसाधारण सभा' }} चे इतिवृत्त कायम करणे.<br><br>
+        <span class="bold">
+            १. मागील {{ $agenda->meeting->name ?? 'सर्वसाधारण सभा' }} चे इतिवृत्त कायम करणे.<br><br>
 
-        २. शासकीय पत्रव्यवहार.<br><br>
+            २. शासकीय पत्रव्यवहार.<br><br>
 
-        ३. प्रश्नोत्तरे.<br><br>
+            ३. प्रश्नोत्तरे.<br><br>
 
-        ४. मा. आयुक्त महोदयांकडील कार्यालीन कामकाज :<br><br>
+            ४. मा. आयुक्त महोदयांकडील कार्यालीन कामकाज :<br><br>
+        </span>
 
         @foreach ($goshwaras as $goshwara)
             @if ($goshwara->goshwara)

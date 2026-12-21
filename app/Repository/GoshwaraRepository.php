@@ -86,6 +86,7 @@ class GoshwaraRepository
             }
             $request['file'] = $file;
             $request['department_id'] = Auth::user()->department_id;
+            $request['status'] = 'current';
             Goshwara::create($request->all());
 
             DB::commit();

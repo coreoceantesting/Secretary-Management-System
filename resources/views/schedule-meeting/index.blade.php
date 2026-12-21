@@ -90,7 +90,6 @@
                                     <th>Sr no.</th>
                                     <th>Meeting</th>
                                     <th>Meeting No.</th>
-                                    <th>Agenda</th>
                                     <th>Agenda File</th>
                                     <th>Date</th>
                                     <th>Time</th>
@@ -104,8 +103,7 @@
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $scheduleMeeting->meeting?->name }}</td>
-                                        <td>{{ $scheduleMeeting->unique_id }}</td>
-                                        <td>{{ $scheduleMeeting->agenda?->subject }}</td>
+                                        <td>{{ $scheduleMeeting->agenda?->meeting_no }}</td>
                                         <td><a href="{{ asset('storage/'.$scheduleMeeting->agenda?->pdf) }}" class="btn btn-primary btn-sm" target="_blank">View File</a></td>
                                         <td>{{ date('d-m-Y', strtotime($scheduleMeeting->date)) }}</td>
                                         <td>{{ date('h:i A', strtotime($scheduleMeeting->time)) }}</td>

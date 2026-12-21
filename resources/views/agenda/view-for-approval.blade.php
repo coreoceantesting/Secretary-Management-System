@@ -78,6 +78,8 @@
                                                             Closed (samapt)
                                                         @elseif(($goshwara->goshwara?->status ?? 'pending') == 'suspended')
                                                             Suspended (stagit)
+                                                        @elseif(($goshwara->goshwara?->status ?? 'pending') == 'current')
+                                                            Current
                                                         @else
                                                             Pending
                                                         @endif

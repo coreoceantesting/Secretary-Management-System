@@ -335,7 +335,7 @@ class AgendaRepository
 
             return true;
         } catch (\Exception $e) {
-            dd($e);
+
             Log::info($e);
             DB::rollback();
 
